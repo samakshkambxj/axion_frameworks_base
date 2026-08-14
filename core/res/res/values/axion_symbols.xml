@@ -56,4 +56,14 @@
     <java-symbol type="array" name="config_dualAppsSkipChooserCustomActionMap" />
     <java-symbol type="color" name="dual_badge_icon_bg_color" />
     <java-symbol type="color" name="dual_badge_icon_color" />
+
+    <!-- PowerInsight -->
+    <java-symbol type="string" name="power_insight_notif_active" />
+    <java-symbol type="string" name="power_insight_notif_idle" />
+    <java-symbol type="string" name="power_insight_notif_screen_on" />
+    <java-symbol type="string" name="power_insight_notif_screen_off" />
+    <java-symbol type="string" name="power_insight_notif_awake" />
+    <java-symbol type="string" name="power_insight_notif_deep_sleep" />
+    <java-symbol type="string" name="power_insight_notif_charging" />
+    <java-symbol type="string" name="power_insight_notif_discharging" />
 </resources>
