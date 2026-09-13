@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * Copyright (C) 2026 Lunaris AOSP
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+-->
+<resources>
+    <!-- Dynamic island -->
+    <string name="dynamic_island_event_open">Open</string>
+    <string name="dynamic_island_event_charging">Charging</string>
+    <string name="dynamic_island_event_wireless_charging">Wireless charging</string>
+    <string name="dynamic_island_event_battery_saver">Battery saver</string>
+    <string name="dynamic_island_event_unlocked">Unlocked</string>
+    <string name="dynamic_island_event_disconnect">Disconnect</string>
+    <string name="dynamic_island_event_hotspot">Hotspot</string>
+    <string name="dynamic_island_event_connected_devices">Connected devices: %1$d</string>
+    <string name="dynamic_island_event_vpn">VPN</string>
+    <string name="dynamic_island_event_connected">Connected</string>
+    <string name="dynamic_island_event_connecting">Connecting</string>
+    <string name="dynamic_island_event_sound">Sound mode</string>
+    <string name="dynamic_island_event_ring">Ring</string>
+    <string name="dynamic_island_event_vibrate">Vibrate</string>
+    <string name="dynamic_island_event_silent">Silent</string>
+    <string name="dynamic_island_event_clipboard">Clipboard</string>
+    <string name="dynamic_island_event_call">Call</string>
+    <string name="dynamic_island_event_timer">Timer</string>
+    <string name="dynamic_island_event_recording">Audio recording</string>
+    <string name="dynamic_island_event_recent_apps">Recent apps</string>
+    <string name="dynamic_island_event_paused">Paused</string>
+    <string name="dynamic_island_event_saved">Saved</string>
+</resources>
