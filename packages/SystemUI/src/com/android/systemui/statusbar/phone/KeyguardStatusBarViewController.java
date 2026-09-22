@@ -99,6 +99,7 @@ import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
 import com.android.systemui.statusbar.policy.UserInfoController;
 import com.android.systemui.statusbar.ui.binder.KeyguardStatusBarViewBinder;
+import com.android.systemui.statusbar.featurepods.popups.ui.binder.KeyguardDynamicIslandViewBinder;
 import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel;
 import com.android.systemui.statusbar.ui.viewmodel.KeyguardStatusBarViewModel;
 import com.android.systemui.user.ui.viewmodel.StatusBarUserChipViewModel;
@@ -171,6 +172,7 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
     private final DreamViewModel mDreamViewModel;
     private final KeyguardInteractor mKeyguardInteractor;
     private final AxDynamicBarChipViewModel mAxDynamicBarChipViewModel;
+    private final KeyguardDynamicIslandViewBinder mDynamicIslandViewBinder;
 
     @Nullable private ComposeView mBatteryComposeView;
     private ViewGroup mSystemIconsContainer;
@@ -396,7 +398,8 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
             OccludedToLockscreenTransitionViewModel occludedToLockscreenTransitionViewModel,
             DreamViewModel dreamViewModel,
             KeyguardInteractor keyguardInteractor,
-            AxDynamicBarChipViewModel axDynamicBarChipViewModel
+            AxDynamicBarChipViewModel axDynamicBarChipViewModel,
+            KeyguardDynamicIslandViewBinder dynamicIslandViewBinder
     ) {
         super(view);
         mCoroutineDispatcher = dispatcher;
@@ -434,6 +437,8 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
         mDreamViewModel = dreamViewModel;
         mKeyguardInteractor = keyguardInteractor;
         mAxDynamicBarChipViewModel = axDynamicBarChipViewModel;
+        mDynamicIslandViewBinder = dynamicIslandViewBinder;
+
         mFirstBypassAttempt = mKeyguardBypassController.getBypassEnabled();
         if (!SceneContainerFlag.isEnabled()) {
             mKeyguardStateController.addCallback(mKeyguardStateControllerCallback);
@@ -467,6 +472,7 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
     protected void onInit() {
         super.onInit();
         mCarrierTextController.init();
+        mDynamicIslandViewBinder.bind(mView);
         if (!NewStatusBarIcons.isEnabled()) {
             mBatteryMeterViewController.init();
         }
