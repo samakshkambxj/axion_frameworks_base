@@ -50,6 +50,8 @@ import com.android.systemui.statusbar.events.shared.model.SystemEventAnimationSt
 import com.android.systemui.statusbar.events.shared.model.SystemEventAnimationState.AnimatingIn
 import com.android.systemui.statusbar.events.shared.model.SystemEventAnimationState.AnimatingOut
 import com.android.systemui.statusbar.events.shared.model.SystemEventAnimationState.RunningChipAnim
+import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.observeDynamicIslandEnabled
+import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.readDynamicIslandEnabled
 import com.android.systemui.statusbar.notification.icon.ui.viewbinder.ConnectedDisplaysStatusBarNotificationIconViewStore
 import com.android.systemui.statusbar.notification.promoted.PromotedNotificationUi
 import com.android.systemui.statusbar.phone.fragment.CollapsedStatusBarFragment
@@ -152,7 +154,7 @@ constructor(
                             autoHide = false,
                             denyListed = false,
                             hideForHun = false,
-                            dynamicIslandEnabled = context.contentResolver.readDynamicIslandEnabled(),
+                            dynamicIslandEnabled = readDynamicIslandEnabled(context),
                             position = context.contentResolver.readClockPosition(),
                             visibilityModel = VisibilityModel(View.GONE, true),
                         )
@@ -166,8 +168,7 @@ constructor(
                     Settings.Secure.getUriFor(StatusBarIconController.ICON_HIDE_LIST)
                 val statusBarClockUri: Uri =
                     LineageSettings.System.getUriFor(LineageSettings.System.STATUS_BAR_CLOCK)
-                val dynamicIslandUri: Uri =
-                    Settings.System.getUriFor(Settings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND)
+
 
                 val taskStackListener =
                     object : TaskStackChangeListener {
@@ -234,19 +235,14 @@ constructor(
                                         current.copy(
                                             position = context.contentResolver.readClockPosition()
                                         )
-                                    dynamicIslandUri ->
-                                        current.copy(
-                                            dynamicIslandEnabled =
-                                                context.contentResolver.readDynamicIslandEnabled()
-                                        )
+
                                     else -> current
                                 }
                             }
                         }
                     }
 
-                val urisToObserve =
-                    listOf(clockAutoHideUri, iconHideListUri, statusBarClockUri, dynamicIslandUri)
+                val urisToObserve = listOf(clockAutoHideUri, iconHideListUri, statusBarClockUri)
                 urisToObserve.forEach { uri ->
                     context.contentResolver.registerContentObserver(
                         uri,
@@ -264,6 +260,12 @@ constructor(
                         context.contentResolver.unregisterContentObserver(contentObserver)
                         TaskStackChangeListeners.getInstance()
                             .unregisterTaskStackListener(taskStackListener)
+                    }
+                }
+
+                launch {
+                    observeDynamicIslandEnabled(context).collect { enabled ->
+                        clockState.update { it.copy(dynamicIslandEnabled = enabled) }
                     }
                 }
 
@@ -611,14 +613,6 @@ constructor(
         )
     }
 
-    private fun ContentResolver.readDynamicIslandEnabled(): Boolean {
-        return Settings.System.getIntForUser(
-            this,
-            Settings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
-            0,
-            UserHandle.USER_CURRENT,
-        ) != 0
-    }
 
     private fun shouldClockAutoHideForCurrentTask(): Boolean {
         return ActivityManagerWrapper.getInstance()
