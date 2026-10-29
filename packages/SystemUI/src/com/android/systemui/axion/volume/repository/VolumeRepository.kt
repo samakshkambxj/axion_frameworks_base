@@ -53,6 +53,7 @@ interface AxionVolumeRepository {
     fun setActiveApp(packageName: String?)
     val activeStreamFlow: Flow<Int>
     val inCallFlow: Flow<Boolean>
+    val isHapticEnabled: Flow<Boolean>
 
     fun setVolume(streamType: Int, level: Int)
     fun setMute(streamType: Int, muted: Boolean)
@@ -200,6 +201,17 @@ class AxionVolumeRepositoryImpl @Inject constructor(
     override val isLeftSideFlow: Flow<Boolean> = settingsFlow(
         uri = LineageSettings.Secure.getUriFor(LineageSettings.Secure.VOLUME_PANEL_ON_LEFT),
         getValue = ::isLeftSide
+    )
+
+    override val isHapticEnabled: Flow<Boolean> = settingsFlow(
+        uri = Settings.System.getUriFor(Settings.System.HAPTIC_FEEDBACK_ENABLED),
+        getValue = {
+            Settings.System.getInt(
+                context.contentResolver,
+                Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                1,
+            ) == 1
+        }
     )
 
     override val activeStreamFlow: Flow<Int> = controllerState

@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.*
 
 interface AxionVolumeDialogInteractor {
     val volumeDialogState: Flow<AxionVolumeDialogState>
+    val voiceCallStream: Flow<AxionVolumeStreamModel>
+    val isHapticEnabled: Flow<Boolean>
     fun setVolume(streamType: Int, level: Int)
     fun setActiveStream(streamType: Int)
     fun setRingerMode(mode: AxionRingerMode)
@@ -57,6 +59,11 @@ class AxionVolumeDialogInteractorImpl @Inject constructor(
     private val volumeNavigator: VolumeNavigator,
     private val volumePanelNavigationInteractor: VolumePanelNavigationInteractor,
 ) : AxionVolumeDialogInteractor {
+
+    override val voiceCallStream: Flow<AxionVolumeStreamModel> =
+        volumeStreamFlow(AudioManager.STREAM_VOICE_CALL)
+
+    override val isHapticEnabled: Flow<Boolean> = volumeRepository.isHapticEnabled
 
     @Suppress("UNCHECKED_CAST")
     override val volumeDialogState: Flow<AxionVolumeDialogState> = combine(

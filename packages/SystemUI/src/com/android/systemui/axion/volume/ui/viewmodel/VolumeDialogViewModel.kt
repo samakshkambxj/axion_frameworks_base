@@ -74,6 +74,8 @@ class AxionVolumeDialogViewModel @Inject constructor(
     private val _visibilityState = MutableStateFlow(VisibilityState.DISMISSED)
     private val _expansionState = MutableStateFlow(ExpansionState.COLLAPSED)
     private val _isInteracting = MutableStateFlow(false)
+    private var manualInteraction = false
+    private val interactionOwners = mutableSetOf<Any>()
     private val _showingAppVolumes = MutableStateFlow(false)
     private val _overscrollOffset = MutableStateFlow(0f)
     private val _volumeKeyHapticTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -185,11 +187,27 @@ class AxionVolumeDialogViewModel @Inject constructor(
 
     var isInteracting: Boolean
         get() = _isInteracting.value
-        set(value) { _isInteracting.value = value }
+        set(value) {
+            manualInteraction = value
+            updateInteractionState()
+        }
+
+    fun setInteractionActive(owner: Any, active: Boolean) {
+        if (active) interactionOwners.add(owner) else interactionOwners.remove(owner)
+        updateInteractionState()
+    }
+
+    private fun updateInteractionState() {
+        _isInteracting.value = manualInteraction || interactionOwners.isNotEmpty()
+    }
 
     val overscrollOffset: StateFlow<Float> = _overscrollOffset.asStateFlow()
     val volumeKeyHapticTrigger: SharedFlow<Unit> = _volumeKeyHapticTrigger.asSharedFlow()
     val rescheduleTimeoutTrigger: SharedFlow<Unit> = _rescheduleTimeoutTrigger.asSharedFlow()
+    val voiceCallStream: StateFlow<AxionVolumeStreamModel?> = interactor.voiceCallStream
+        .stateIn(scope, SharingStarted.WhileSubscribed(5000), null)
+    val isHapticEnabled: StateFlow<Boolean> = interactor.isHapticEnabled
+        .stateIn(scope, SharingStarted.WhileSubscribed(5000), true)
 
     private val _dismissAnimationEnd = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val dismissAnimationEnd: SharedFlow<Unit> = _dismissAnimationEnd.asSharedFlow()
@@ -203,6 +221,8 @@ class AxionVolumeDialogViewModel @Inject constructor(
     }
 
     fun resetState() {
+        interactionOwners.clear()
+        isInteracting = false
         expansionState = ExpansionState.COLLAPSED
         _showingAppVolumes.value = false
         lockedStreamOrder.clear()
@@ -293,6 +313,11 @@ class AxionVolumeDialogViewModel @Inject constructor(
     fun onSeeMoreClick() {
         visibilityState = VisibilityState.QUICK_DISMISSED
         interactor.openVolumePanel()
+    }
+
+    fun onSoundSettingsClick() {
+        visibilityState = VisibilityState.QUICK_DISMISSED
+        interactor.openSoundSettings()
     }
 
     fun cycleRingerMode() {

@@ -19,6 +19,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.Region
 import android.os.PowerManager
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -30,6 +31,8 @@ import androidx.activity.ComponentDialog
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
@@ -40,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.android.axion.compose.lifecycle.repeatWhenAttached
 import com.android.compose.theme.PlatformTheme
-import com.android.systemui.axion.volume.ui.composable.AxionVolumeDialogContent
+import com.android.systemui.axion.volume.ui.composable.VolumeStyle
+import com.android.systemui.axion.volume.ui.composable.VolumeStyleDispatcher
+import com.android.systemui.axion.volume.ui.composable.rememberVolumeStyle
 import com.android.systemui.axion.volume.ui.viewmodel.AxionVolumeDialogViewModel
 import com.android.systemui.axion.volume.ui.viewmodel.VisibilityState
 import com.android.systemui.dagger.qualifiers.Application
@@ -55,6 +60,8 @@ class AxionVolumeDialog @Inject constructor(
     private var wakeLock: PowerManager.WakeLock? = null
     var isExpanded: Boolean = false
     var isLeftSide: Boolean = false
+    private var volumeStyle = VolumeStyle.AXION
+    private var motoExpanded = false
 
     init {
         with(window!!) {
@@ -85,6 +92,18 @@ class AxionVolumeDialog @Inject constructor(
 
     fun updateWindowGravity(isLeftSide: Boolean) {
         this.isLeftSide = isLeftSide
+        val gravity =
+            if (volumeStyle == VolumeStyle.MOTO && motoExpanded) {
+                Gravity.CENTER
+            } else {
+                (if (isLeftSide) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
+            }
+        window?.setGravity(gravity)
+    }
+
+    private fun onMotoExpandedLayoutChanged(expanded: Boolean) {
+        motoExpanded = expanded
+        updateWindowGravity(isLeftSide)
     }
 
     private fun setupContent() {
@@ -138,6 +157,11 @@ class AxionVolumeDialog @Inject constructor(
 
             repeatWhenAttached {
                 setContent {
+                    val style by rememberVolumeStyle()
+                    SideEffect {
+                        volumeStyle = style
+                        updateWindowGravity(isLeftSide)
+                    }
                     PlatformTheme {
                         Box(
                             modifier = Modifier
@@ -156,7 +180,11 @@ class AxionVolumeDialog @Inject constructor(
                                     )
                                 }
                             ) {
-                                AxionVolumeDialogContent(viewModel)
+                                VolumeStyleDispatcher(
+                                    viewModel = viewModel,
+                                    style = style,
+                                    onMotoExpandedLayoutChanged = ::onMotoExpandedLayoutChanged,
+                                )
                             }
                         }
                     }
