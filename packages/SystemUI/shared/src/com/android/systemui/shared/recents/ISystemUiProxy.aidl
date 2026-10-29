@@ -209,4 +209,6 @@ interface ISystemUiProxy {
     const int WP_ZOOM_BASE_DEPTH = 5;
 
     oneway void setLauncherWallpaperZoom(int owner, float zoomOut) = 63;
+
+    Rect getLunarisBarTarget(String packageName, int userId, int displayId, int rotation) = 64;
 }
