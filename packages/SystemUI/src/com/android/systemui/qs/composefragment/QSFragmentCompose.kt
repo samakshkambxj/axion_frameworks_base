@@ -291,7 +291,7 @@ constructor(
     @Composable
     private fun Content(modifier: Modifier = Modifier) {
         val isBlurCurrentlySupported by
-            windowRootViewBlurInteractor.isBlurCurrentlySupported.collectAsStateWithLifecycle()
+            windowRootViewBlurInteractor.isShadeBlurCurrentlySupported.collectAsStateWithLifecycle()
         val blurEnabled = notificationShadeBlur() && isBlurCurrentlySupported
         PlatformTheme(isDarkTheme = if (notificationShadeBlur()) isSystemInDarkTheme() else true) {
             ProvideShortcutHelperIndication(interactionsConfig = interactionsConfig()) {

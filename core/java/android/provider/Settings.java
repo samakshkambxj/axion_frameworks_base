@@ -12429,6 +12429,12 @@ public final class Settings {
         public static final String QS_TILES = "sysui_qs_tiles";
 
         /**
+         * Whether blur is enabled for Quick Settings and the notification shade.
+         * @hide
+         */
+        public static final String QS_BLUR_ENABLED = "qs_blur_enabled";
+
+        /**
          * Whether this user has enabled Quick controls.
          *
          * 0 indicates disabled and 1 indicates enabled. A non existent value should be treated as

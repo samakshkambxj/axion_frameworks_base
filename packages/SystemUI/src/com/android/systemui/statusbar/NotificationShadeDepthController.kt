@@ -270,7 +270,7 @@ constructor(
             scheduleUpdate()
         }
 
-    private fun computeBlurAndZoomOut(): Pair<Int, Float> {
+    private fun computeShadeBlurRadius(): Float {
         val animationRadius =
             MathUtils.constrain(
                 shadeAnimation.radius,
@@ -289,7 +289,18 @@ constructor(
         val qsExpandedRatio =
             ShadeInterpolation.getNotificationScrimAlpha(qsPanelExpansion) * shadeExpansion
         combinedBlur = max(combinedBlur, blurUtils.blurRadiusOfRatio(qsExpandedRatio))
-        combinedBlur = max(combinedBlur, blurUtils.blurRadiusOfRatio(transitionToFullShadeProgress))
+        return max(combinedBlur, blurUtils.blurRadiusOfRatio(transitionToFullShadeProgress))
+    }
+
+    private fun computeBlurAndZoomOut(): Pair<Int, Float> {
+        // The Quick Settings blur toggle only turns off the expansion blur. Wake-and-unlock blur
+        // is a lockscreen effect and keeps working when the toggle is off.
+        val combinedBlur =
+            if (windowRootViewBlurInteractor.isShadeBlurEnabled.value) {
+                computeShadeBlurRadius()
+            } else {
+                0f
+            }
         var shadeRadius = max(combinedBlur, wakeAndUnlockBlurRadius)
 
         if (areBlursDisabledForAppLaunch || blursDisabledForUnlock) {
@@ -562,6 +573,13 @@ constructor(
     }
 
     private fun initBlurListeners() {
+        applicationScope.launch {
+            windowRootViewBlurInteractor.isShadeBlurEnabled.collect {
+                if (::root.isInitialized) {
+                    scheduleUpdate()
+                }
+            }
+        }
         if (!Flags.bouncerUiRevamp()) return
 
         windowRootViewBlurInteractor.registerBlurAppliedListener { appliedBlurRadius ->
