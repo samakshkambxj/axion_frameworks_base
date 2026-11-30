@@ -166,6 +166,16 @@ internal fun IslandPopupMorph(
     content: @Composable () -> Unit,
 ) {
     val settings = LocalAxBarState.current.settings
+    // Follow the animation speed setting, as the other AxBar motions do: a slower speed softens
+    // every spring (stiffness scales with the square of the speed) and stretches fades.
+    val motionSpeed = settings.animationSpeed.coerceIn(0.25f, 4f)
+    fun speedy(spec: androidx.compose.animation.core.SpringSpec<Float>) =
+        androidx.compose.animation.core.spring(
+            dampingRatio = spec.dampingRatio,
+            stiffness = spec.stiffness * motionSpeed * motionSpeed,
+            visibilityThreshold = spec.visibilityThreshold,
+        )
+    fun slowed(millis: Int) = (millis / motionSpeed).toInt()
     val blurNotification = swipe != null && settings.enabled("capsule_blur", false)
     val popupShape = axBarExpandedShape(settings)
     val density = LocalDensity.current
@@ -227,9 +237,9 @@ internal fun IslandPopupMorph(
                 geometry.width.animateTo(
                     if (isVisible) destination.width else origin.height * 1.6f,
                     when {
-                        !isVisible -> DynamicIslandMotion.CloseWidth
-                        fastEnter -> DynamicIslandMotion.FastOpen
-                        else -> DynamicIslandMotion.OpenWidth
+                        !isVisible -> speedy(DynamicIslandMotion.CloseWidth)
+                        fastEnter -> speedy(DynamicIslandMotion.FastOpen)
+                        else -> speedy(DynamicIslandMotion.OpenWidth)
                     },
                 )
             }
@@ -237,9 +247,9 @@ internal fun IslandPopupMorph(
                 geometry.height.animateTo(
                     if (isVisible) destination.height else origin.height * 0.8f,
                     when {
-                        !isVisible -> DynamicIslandMotion.CloseHeight
-                        fastEnter -> DynamicIslandMotion.FastOpen
-                        else -> DynamicIslandMotion.OpenHeight
+                        !isVisible -> speedy(DynamicIslandMotion.CloseHeight)
+                        fastEnter -> speedy(DynamicIslandMotion.FastOpen)
+                        else -> speedy(DynamicIslandMotion.OpenHeight)
                     },
                 )
             }
@@ -247,9 +257,9 @@ internal fun IslandPopupMorph(
                 geometry.centerX.animateTo(
                     if (isVisible) destination.center.x else origin.center.x,
                     when {
-                        !isVisible -> DynamicIslandMotion.ClosePosition
-                        fastEnter -> DynamicIslandMotion.FastOpen
-                        else -> DynamicIslandMotion.OpenPosition
+                        !isVisible -> speedy(DynamicIslandMotion.ClosePosition)
+                        fastEnter -> speedy(DynamicIslandMotion.FastOpen)
+                        else -> speedy(DynamicIslandMotion.OpenPosition)
                     },
                 )
             }
@@ -257,9 +267,9 @@ internal fun IslandPopupMorph(
                 geometry.centerY.animateTo(
                     if (isVisible) destination.center.y else origin.center.y,
                     when {
-                        !isVisible -> DynamicIslandMotion.ClosePosition
-                        fastEnter -> DynamicIslandMotion.FastOpen
-                        else -> DynamicIslandMotion.OpenPosition
+                        !isVisible -> speedy(DynamicIslandMotion.ClosePosition)
+                        fastEnter -> speedy(DynamicIslandMotion.FastOpen)
+                        else -> speedy(DynamicIslandMotion.OpenPosition)
                     },
                 )
             }
@@ -276,15 +286,15 @@ internal fun IslandPopupMorph(
             launch {
                 geometry.pillWidth.animateTo(
                     if (isVisible) restingSize else origin.width,
-                    if (isVisible) DynamicIslandMotion.PillShrink
-                    else DynamicIslandMotion.springFor(0.38f, 0.70f, 0.4f),
+                    if (isVisible) speedy(DynamicIslandMotion.PillShrink)
+                    else speedy(DynamicIslandMotion.springFor(0.38f, 0.70f, 0.4f)),
                 )
             }
             launch {
                 geometry.pillHeight.animateTo(
                     if (isVisible) restingSize else origin.height,
-                    if (isVisible) DynamicIslandMotion.PillShrink
-                    else DynamicIslandMotion.springFor(0.34f, 0.75f, 0.4f),
+                    if (isVisible) speedy(DynamicIslandMotion.PillShrink)
+                    else speedy(DynamicIslandMotion.springFor(0.34f, 0.75f, 0.4f)),
                 )
             }
         }
@@ -302,7 +312,7 @@ internal fun IslandPopupMorph(
                     surfaceFade.animateTo(
                         1f,
                         tween(
-                            DynamicIslandMotion.SurfaceFadeMillis,
+                            slowed(DynamicIslandMotion.SurfaceFadeMillis),
                             easing = DynamicIslandMotion.EaseInOut,
                         ),
                     )
@@ -311,11 +321,11 @@ internal fun IslandPopupMorph(
                     contentFade.animateTo(
                         1f,
                         tween(
-                            if (fastEnter) DynamicIslandMotion.FastContentEnterMillis
-                            else DynamicIslandMotion.ContentEnterMillis,
+                            if (fastEnter) slowed(DynamicIslandMotion.FastContentEnterMillis)
+                            else slowed(DynamicIslandMotion.ContentEnterMillis),
                             delayMillis =
                                 if (!fastEnter && contentFade.value == 0f)
-                                    DynamicIslandMotion.ContentDelayMillis
+                                    slowed(DynamicIslandMotion.ContentDelayMillis)
                                 else 0,
                             easing = LinearEasing,
                         ),
@@ -325,10 +335,10 @@ internal fun IslandPopupMorph(
                     revealMillis.animateTo(
                         260f,
                         tween(
-                            if (fastEnter) DynamicIslandMotion.FastContentEnterMillis else 260,
+                            if (fastEnter) slowed(DynamicIslandMotion.FastContentEnterMillis) else 260,
                             delayMillis =
                                 if (!fastEnter && revealMillis.value == 0f)
-                                    DynamicIslandMotion.ContentDelayMillis
+                                    slowed(DynamicIslandMotion.ContentDelayMillis)
                                 else 0,
                             easing = LinearEasing,
                         ),
@@ -341,7 +351,7 @@ internal fun IslandPopupMorph(
                     contentFade.animateTo(
                         0f,
                         tween(
-                            DynamicIslandMotion.ContentExitMillis,
+                            slowed(DynamicIslandMotion.ContentExitMillis),
                             easing = DynamicIslandMotion.EaseInOut,
                         ),
                     )
@@ -351,7 +361,7 @@ internal fun IslandPopupMorph(
                     surfaceFade.animateTo(
                         0f,
                         tween(
-                            DynamicIslandMotion.SurfaceFadeMillis,
+                            slowed(DynamicIslandMotion.SurfaceFadeMillis),
                             easing = DynamicIslandMotion.EaseInOut,
                         ),
                     )
