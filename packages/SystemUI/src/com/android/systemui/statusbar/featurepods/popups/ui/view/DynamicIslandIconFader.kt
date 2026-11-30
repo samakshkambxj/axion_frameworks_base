@@ -430,6 +430,8 @@ class DynamicIslandIconFader(
                 "battery",
                 "network_speed",
                 "networkSpeed",
+                // Penguin network traffic meter (com.android.internal.statusbar.NetworkTraffic)
+                "network_traffic",
                 "user_switcher_container",
                 "operator_name_frame",
                 "statusbar_logo",
