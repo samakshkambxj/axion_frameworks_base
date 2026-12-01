@@ -63,7 +63,7 @@ class BlurConfig(
             val base = baseMaxRadius
             val percent = readBlurPercent() ?: return base
             if (!percent.isFinite()) return base
-            val factor = percent.coerceIn(MIN_BLUR_RADIUS_PCT, MAX_BLUR_RADIUS_PCT) / MAX_BLUR_RADIUS_PCT
+            val factor = percent.coerceIn(MIN_BLUR_RADIUS_PCT, MAX_BLUR_RADIUS_PCT) / BASE_BLUR_RADIUS_PCT
             return base * factor
         }
 
@@ -82,6 +82,7 @@ class BlurConfig(
         const val KEY_BLUR_RADIUS_PCT = AxBlurConfig.KEY_SYSTEM_BLUR_RADIUS_PCT
         private const val MIN_BLUR_RADIUS_PCT = AxBlurConfig.MIN_BLUR_RADIUS_PCT
         private const val MAX_BLUR_RADIUS_PCT = AxBlurConfig.MAX_BLUR_RADIUS_PCT
+        private const val BASE_BLUR_RADIUS_PCT = AxBlurConfig.BASE_BLUR_RADIUS_PCT
         private const val DEFAULT_BLUR_RADIUS_PCT = AxBlurConfig.DEFAULT_BLUR_RADIUS_PCT
     }
 }
