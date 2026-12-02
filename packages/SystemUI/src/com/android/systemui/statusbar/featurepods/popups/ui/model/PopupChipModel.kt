@@ -16,7 +16,7 @@
 
 package com.android.systemui.statusbar.featurepods.popups.ui.model
 
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.common.shared.model.Icon
 import com.android.systemui.haptics.slider.compose.ui.SliderHapticsViewModel
 import com.android.systemui.media.controls.shared.MediaSeekBarStyle
@@ -88,7 +88,7 @@ data class NotificationReplyModel(
 
 /** Rich popup contents associated with a status bar chip. */
 sealed interface PopupContentModel {
-    data class Utility(val card: LunarisBarSettings.Card) : PopupContentModel
+    data class Utility(val card: AxBarSettings.Card) : PopupContentModel
 
     data class SystemEvent(
         val kind: SystemEventKind,

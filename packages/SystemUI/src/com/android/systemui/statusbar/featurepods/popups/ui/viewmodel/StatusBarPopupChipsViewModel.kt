@@ -27,7 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.common.shared.model.Icon
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
@@ -43,16 +43,16 @@ import com.android.systemui.statusbar.featurepods.livescore.ui.viewmodel.LiveSco
 import com.android.systemui.statusbar.featurepods.media.ui.viewmodel.MediaControlChipViewModel
 import com.android.systemui.statusbar.featurepods.popups.StatusBarPopupChips
 import com.android.systemui.statusbar.featurepods.popups.data.repository.DynamicIslandState
-import com.android.systemui.statusbar.featurepods.popups.data.repository.LunarisBarForegroundApp
-import com.android.systemui.statusbar.featurepods.popups.data.repository.observeLunarisBarForegroundApp
+import com.android.systemui.statusbar.featurepods.popups.data.repository.AxBarForegroundApp
+import com.android.systemui.statusbar.featurepods.popups.data.repository.observeAxBarForegroundApp
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.CALLS
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.HIDE_NOTIFICATION_CONTENT_ON_LOCKSCREEN
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.LOCKSCREEN
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.observeDynamicIslandEnabled
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.readDynamicIslandEnabled
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.readDynamicIslandFeatureEnabled
-import com.android.systemui.statusbar.featurepods.popups.ui.compose.observeLunarisBarState
-import com.android.systemui.statusbar.featurepods.popups.ui.compose.readLunarisBarState
+import com.android.systemui.statusbar.featurepods.popups.ui.compose.observeAxBarState
+import com.android.systemui.statusbar.featurepods.popups.ui.compose.readAxBarState
 import com.android.systemui.statusbar.featurepods.popups.ui.model.ChipIcon
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipId
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipModel
@@ -104,9 +104,9 @@ constructor(
     private val avControlsChip by lazy { avControlsChipFactory.create() }
     private val shareScreenPrivacyIndicator by lazy { shareScreenPrivacyIndicatorFactory.create() }
     private var isDynamicIslandEnabled by mutableStateOf(readDynamicIslandEnabled(context))
-    private var foregroundApp by mutableStateOf<LunarisBarForegroundApp?>(null)
+    private var foregroundApp by mutableStateOf<AxBarForegroundApp?>(null)
     private var mediaHiddenAfterPause by mutableStateOf(false)
-    private var lunarisBarState by mutableStateOf(readLunarisBarState(context))
+    private var axBarState by mutableStateOf(readAxBarState(context))
     private var isCallsEnabled by
         mutableStateOf(context.contentResolver.readDynamicIslandFeatureEnabled(CALLS, false))
     private var isLockscreenEnabled by
@@ -236,9 +236,9 @@ constructor(
                 return null
             }
             val settings =
-                lunarisBarState.settings.forScreen(
-                    lunarisBarState.screenWidth,
-                    lunarisBarState.screenHeight,
+                axBarState.settings.forScreen(
+                    axBarState.screenWidth,
+                    axBarState.screenHeight,
                 )
             if (settings.isReducedMotion || !settings.enabled("media_mini", true)) return null
             val chip = mediaControlChip.chip as? PopupChipModel.Shown ?: return null
@@ -258,7 +258,7 @@ constructor(
                         chip.copy(
                             contentDescription =
                                 context.resources.getQuantityString(
-                                    R.plurals.lunaris_bar_notification_count_a11y,
+                                    R.plurals.ax_bar_notification_count_a11y,
                                     notificationCount,
                                     notificationCount,
                                 ),
@@ -357,9 +357,9 @@ constructor(
                 .filterNot(::hiddenByForeground)
                 .distinctBy { it.sourceNotificationKey ?: it.chipId }
         val settings =
-            lunarisBarState.settings.forScreen(
-                lunarisBarState.screenWidth,
-                lunarisBarState.screenHeight,
+            axBarState.settings.forScreen(
+                axBarState.screenWidth,
+                axBarState.screenHeight,
             )
         val utilityCards =
             settings.cards
@@ -367,11 +367,11 @@ constructor(
                 .ifEmpty {
                     if (settings.isAlwaysVisible && !isOnLockscreen && activeChips.isEmpty()) {
                         listOf(
-                            LunarisBarSettings.Card.create("shortcuts", "LunarisBar")
+                            AxBarSettings.Card.create("shortcuts", "AxBar")
                                 .with("id", "lunarisbar_home")
                                 .with(
                                     "actions",
-                                    "[{\"label\":\"LunarisBar\",\"action\":\"settings\"}]",
+                                    "[{\"label\":\"AxBar\",\"action\":\"settings\"}]",
                                 )
                         )
                     } else emptyList()
@@ -411,7 +411,7 @@ constructor(
 
     override suspend fun onActivated(): Nothing {
         coroutineScope {
-            launch { observeLunarisBarForegroundApp().collect { foregroundApp = it } }
+            launch { observeAxBarForegroundApp().collect { foregroundApp = it } }
             launch {
                 snapshotFlow { visiblePopupChips.map { it.chipId } }
                     .collect { ids ->
@@ -420,10 +420,10 @@ constructor(
                     }
             }
             launch {
-                observeLunarisBarState(context).collect { state ->
-                    val previous = lunarisBarState
+                observeAxBarState(context).collect { state ->
+                    val previous = axBarState
                     if (previous.userId != state.userId) showPopup(null)
-                    lunarisBarState = state
+                    axBarState = state
                     if (previous.userId == state.userId) {
                         val remaining =
                             state.settings.cards
@@ -440,7 +440,7 @@ constructor(
                             val host =
                                 android.appwidget.AppWidgetHost(
                                     userContext,
-                                    LunarisBarSettings.WIDGET_HOST_ID,
+                                    AxBarSettings.WIDGET_HOST_ID,
                                 )
                             removed.forEach { runCatching { host.deleteAppWidgetId(it.widgetId) } }
                         }
@@ -598,8 +598,8 @@ constructor(
                                 as? PopupContentModel.Media
                         Triple(
                             media?.model?.isPlaying,
-                            lunarisBarState.settings.enabled("media_hide_paused", false),
-                            lunarisBarState.settings.integer("media_hide_delay", 0, 0, 300),
+                            axBarState.settings.enabled("media_hide_paused", false),
+                            axBarState.settings.integer("media_hide_delay", 0, 0, 300),
                         )
                     }
                     .collectLatest { (playing, hide, seconds) ->

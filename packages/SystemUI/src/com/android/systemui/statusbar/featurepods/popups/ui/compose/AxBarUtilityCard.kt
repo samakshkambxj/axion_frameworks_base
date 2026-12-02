@@ -94,7 +94,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.Dependency
 import com.android.systemui.common.shared.model.Icon as IconModel
 import com.android.systemui.common.ui.compose.Icon
@@ -110,9 +110,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
 @Composable
-internal fun LunarisBarUtilityCard(card: LunarisBarSettings.Card, close: () -> Unit) {
-    val colors = LocalLunarisBarColors.current
-    val haptics = LocalLunarisBarState.current.settings.isHapticsEnabled
+internal fun AxBarUtilityCard(card: AxBarSettings.Card, close: () -> Unit) {
+    val colors = LocalAxBarColors.current
+    val haptics = LocalAxBarState.current.settings.isHapticsEnabled
     val view = LocalView.current
     val currentClose by rememberUpdatedState(close)
     var lastInteraction by remember(card.id) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -143,26 +143,26 @@ internal fun LunarisBarUtilityCard(card: LunarisBarSettings.Card, close: () -> U
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LunarisBarCardHeader(card.title, glyph = lunarisBarUtilityGlyph(card.type))
+        AxBarCardHeader(card.title, glyph = axBarUtilityGlyph(card.type))
         when (card.type) {
-            "shortcuts" -> LunarisBarShortcuts(card, close)
-            "widget" -> LunarisBarWidget(card, close)
-            "clock" -> LunarisBarClock(card)
-            "timer" -> LunarisBarTimer(card, close)
-            "barcode" -> LunarisBarBarcode(card)
+            "shortcuts" -> AxBarShortcuts(card, close)
+            "widget" -> AxBarWidget(card, close)
+            "clock" -> AxBarClock(card)
+            "timer" -> AxBarTimer(card, close)
+            "barcode" -> AxBarBarcode(card)
             "brightness",
             "volume",
-            "flashlight" -> LunarisBarSliderCard(card)
-            "battery" -> LunarisBarBattery(card)
+            "flashlight" -> AxBarSliderCard(card)
+            "battery" -> AxBarBattery(card)
         }
     }
 }
 
 @Composable
-private fun LunarisBarClock(card: LunarisBarSettings.Card) {
-    val colors = LocalLunarisBarColors.current
-    val timeColors = lunarisBarCardPalette(card, "time", 5, colors.surface to colors.accent)
-    val dateColors = lunarisBarCardPalette(card, "date", 0, colors.surface to colors.content)
+private fun AxBarClock(card: AxBarSettings.Card) {
+    val colors = LocalAxBarColors.current
+    val timeColors = axBarCardPalette(card, "time", 5, colors.surface to colors.accent)
+    val dateColors = axBarCardPalette(card, "date", 0, colors.surface to colors.content)
     AndroidView(
         factory = { TextClock(it) },
         update = { clock ->
@@ -172,12 +172,12 @@ private fun LunarisBarClock(card: LunarisBarSettings.Card) {
             clock.textSize = 42f
             clock.setTextColor(timeColors.second.toArgb())
             clock.setOnClickListener {
-                lunarisBarLaunch(clock.context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+                axBarLaunch(clock.context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
             }
         },
         modifier =
             Modifier.fillMaxWidth()
-                .clip(LunarisBarSquircle(24.dp))
+                .clip(AxBarSquircle(24.dp))
                 .background(timeColors.first)
                 .padding(16.dp),
     )
@@ -192,31 +192,31 @@ private fun LunarisBarClock(card: LunarisBarSettings.Card) {
         },
         modifier =
             Modifier.fillMaxWidth()
-                .clip(LunarisBarSquircle(24.dp))
+                .clip(AxBarSquircle(24.dp))
                 .background(dateColors.first)
                 .padding(12.dp),
     )
 }
 
 @Composable
-private fun LunarisBarTimer(card: LunarisBarSettings.Card, close: () -> Unit) {
+private fun AxBarTimer(card: AxBarSettings.Card, close: () -> Unit) {
     val context = LocalContext.current
-    val colors = LocalLunarisBarColors.current
-    val timeColors = lunarisBarCardPalette(card, "time", 5, colors.surface to colors.content)
-    val buttonColors = lunarisBarCardPalette(card, "button", 5, colors.accent to colors.content)
+    val colors = LocalAxBarColors.current
+    val timeColors = axBarCardPalette(card, "time", 5, colors.surface to colors.content)
+    val buttonColors = axBarCardPalette(card, "button", 5, colors.accent to colors.content)
     var minutes by
         remember(card) { mutableFloatStateOf(card.integer("minutes", 5, 1, 180).toFloat()) }
     Text(
-        stringResource(R.string.lunaris_bar_minutes_value, minutes.roundToInt()),
+        stringResource(R.string.ax_bar_minutes_value, minutes.roundToInt()),
         style = MaterialTheme.typography.displaySmall,
         color = timeColors.second,
         modifier =
             Modifier.fillMaxWidth()
-                .clip(LunarisBarSquircle(24.dp))
+                .clip(AxBarSquircle(24.dp))
                 .background(timeColors.first)
                 .padding(16.dp),
     )
-    LunarisBarControlSlider(
+    AxBarControlSlider(
         card,
         value = minutes,
         onValueChange = { minutes = it },
@@ -226,7 +226,7 @@ private fun LunarisBarTimer(card: LunarisBarSettings.Card, close: () -> Unit) {
     Button(
         onClick = {
             close()
-            lunarisBarLaunch(
+            axBarLaunch(
                 context,
                 Intent(AlarmClock.ACTION_SET_TIMER)
                     .putExtra(AlarmClock.EXTRA_LENGTH, minutes.roundToInt() * 60)
@@ -234,22 +234,22 @@ private fun LunarisBarTimer(card: LunarisBarSettings.Card, close: () -> Unit) {
                     .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
             )
         },
-        shape = lunarisBarButtonShape(card.integer("toggle_shape", 20, 0, 31)),
+        shape = axBarButtonShape(card.integer("toggle_shape", 20, 0, 31)),
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = buttonColors.first,
                 contentColor = buttonColors.second,
             ),
     ) {
-        Text(stringResource(R.string.lunaris_bar_start_timer))
+        Text(stringResource(R.string.ax_bar_start_timer))
     }
 }
 
 @Composable
-private fun LunarisBarShortcuts(card: LunarisBarSettings.Card, close: () -> Unit) {
+private fun AxBarShortcuts(card: AxBarSettings.Card, close: () -> Unit) {
     val context = LocalContext.current
-    val colors = LocalLunarisBarColors.current
-    val iconColors = lunarisBarCardPalette(card, "icon", 2, colors.surface to colors.content)
+    val colors = LocalAxBarColors.current
+    val iconColors = axBarCardPalette(card, "icon", 2, colors.surface to colors.content)
     val entries =
         remember(card) {
             val array =
@@ -257,7 +257,7 @@ private fun LunarisBarShortcuts(card: LunarisBarSettings.Card, close: () -> Unit
             (0 until minOf(array.length(), 24)).mapNotNull { array.optJSONObject(it) }
         }
     if (entries.isEmpty()) {
-        Text(stringResource(R.string.lunaris_bar_no_shortcuts), color = colors.content)
+        Text(stringResource(R.string.ax_bar_no_shortcuts), color = colors.content)
     }
     entries.chunked(card.integer("columns", 4, 2, 6)).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -285,13 +285,13 @@ private fun LunarisBarShortcuts(card: LunarisBarSettings.Card, close: () -> Unit
                 Column(
                     Modifier.weight(1f).clickable {
                         if (card.enabled("close_on_tap", true)) close()
-                        lunarisBarAction(action, context)
+                        axBarAction(action, context)
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         Modifier.size((48 * card.integer("icon_scale", 100, 70, 150) / 100f).dp)
-                            .clip(lunarisBarIconShape(card.integer("icon_shape", 2, 0, 31)))
+                            .clip(axBarIconShape(card.integer("icon_shape", 2, 0, 31)))
                             .background(iconColors.first),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -324,9 +324,9 @@ private fun LunarisBarShortcuts(card: LunarisBarSettings.Card, close: () -> Unit
 }
 
 @Composable
-private fun LunarisBarBarcode(card: LunarisBarSettings.Card) {
-    val colors = LocalLunarisBarColors.current
-    val barcodeColors = lunarisBarCardPalette(card, "barcode", 6, Color.White to Color.Black)
+private fun AxBarBarcode(card: AxBarSettings.Card) {
+    val colors = LocalAxBarColors.current
+    val barcodeColors = axBarCardPalette(card, "barcode", 6, Color.White to Color.Black)
     var bitmap by remember(card) { mutableStateOf<Bitmap?>(null) }
     var failed by remember(card) { mutableStateOf(false) }
     LaunchedEffect(card, barcodeColors) {
@@ -385,7 +385,7 @@ private fun LunarisBarBarcode(card: LunarisBarSettings.Card) {
             }
         failed = bitmap == null
     }
-    if (failed) Text(stringResource(R.string.lunaris_bar_barcode_error))
+    if (failed) Text(stringResource(R.string.ax_bar_barcode_error))
     bitmap?.let { image ->
         Image(
             image.asImageBitmap(),
@@ -401,15 +401,15 @@ private fun LunarisBarBarcode(card: LunarisBarSettings.Card) {
     if (label.isNotBlank())
         Text(
             label,
-            color = LocalLunarisBarColors.current.content,
+            color = LocalAxBarColors.current.content,
             style = MaterialTheme.typography.labelLarge,
         )
 }
 
 @Composable
-private fun LunarisBarWidget(card: LunarisBarSettings.Card, close: () -> Unit) {
+private fun AxBarWidget(card: AxBarSettings.Card, close: () -> Unit) {
     val context = LocalContext.current
-    val userId = LocalLunarisBarState.current.userId
+    val userId = LocalAxBarState.current.userId
     val userContext =
         remember(context, userId) { context.createContextAsUser(UserHandle.of(userId), 0) }
     val widgetContext =
@@ -428,11 +428,11 @@ private fun LunarisBarWidget(card: LunarisBarSettings.Card, close: () -> Unit) {
             userContext.createConfigurationContext(configuration)
         }
     val host =
-        remember(widgetContext) { AppWidgetHost(widgetContext, LunarisBarSettings.WIDGET_HOST_ID) }
+        remember(widgetContext) { AppWidgetHost(widgetContext, AxBarSettings.WIDGET_HOST_ID) }
     val manager = remember(userContext) { AppWidgetManager.getInstance(userContext) }
     val info = remember(manager, card.widgetId) { manager.getAppWidgetInfo(card.widgetId) }
     if (info == null) {
-        Text(stringResource(R.string.lunaris_bar_widget_unavailable))
+        Text(stringResource(R.string.ax_bar_widget_unavailable))
         return
     }
     DisposableEffect(host) {
@@ -486,38 +486,38 @@ private fun LunarisBarWidget(card: LunarisBarSettings.Card, close: () -> Unit) {
 }
 
 @Composable
-private fun LunarisBarSliderCard(card: LunarisBarSettings.Card) {
+private fun AxBarSliderCard(card: AxBarSettings.Card) {
     when (card.type) {
-        "volume" -> LunarisBarVolume(card)
-        "brightness" -> LunarisBarBrightness(card)
-        "flashlight" -> LunarisBarFlashlight(card)
+        "volume" -> AxBarVolume(card)
+        "brightness" -> AxBarBrightness(card)
+        "flashlight" -> AxBarFlashlight(card)
     }
     val action = card.text("toggle_action", "none")
     if (action != "none") {
         val context = LocalContext.current
         val toggleColors =
-            lunarisBarCardPalette(
+            axBarCardPalette(
                 card,
                 "toggle",
                 2,
-                LocalLunarisBarColors.current.accent to LocalLunarisBarColors.current.content,
+                LocalAxBarColors.current.accent to LocalAxBarColors.current.content,
             )
         Button(
-            onClick = { lunarisBarAction(action, context) },
+            onClick = { axBarAction(action, context) },
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor = toggleColors.first,
                     contentColor = toggleColors.second,
                 ),
-            shape = lunarisBarButtonShape(card.integer("toggle_shape", 2, 0, 31)),
+            shape = axBarButtonShape(card.integer("toggle_shape", 2, 0, 31)),
         ) {
-            Text(card.text("toggle_label", context.getString(R.string.lunaris_bar_open)))
+            Text(card.text("toggle_label", context.getString(R.string.ax_bar_open)))
         }
     }
 }
 
 @Composable
-private fun LunarisBarVolume(card: LunarisBarSettings.Card) {
+private fun AxBarVolume(card: AxBarSettings.Card) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(AudioManager::class.java) }
     val stream =
@@ -549,9 +549,9 @@ private fun LunarisBarVolume(card: LunarisBarSettings.Card) {
         Text(
             "${((volume - min) / (max - min) * 100).roundToInt()}%",
             style = MaterialTheme.typography.displaySmall,
-            color = LocalLunarisBarColors.current.accent,
+            color = LocalAxBarColors.current.accent,
         )
-    LunarisBarControlSlider(
+    AxBarControlSlider(
         card,
         value = volume.coerceIn(min.toFloat(), max.toFloat()),
         onValueChange = {
@@ -564,7 +564,7 @@ private fun LunarisBarVolume(card: LunarisBarSettings.Card) {
 }
 
 @Composable
-private fun LunarisBarBrightness(card: LunarisBarSettings.Card) {
+private fun AxBarBrightness(card: AxBarSettings.Card) {
     val context = LocalContext.current
     val manager = remember { context.getSystemService(DisplayManager::class.java) }
     val displayId = context.display?.displayId ?: android.view.Display.DEFAULT_DISPLAY
@@ -631,9 +631,9 @@ private fun LunarisBarBrightness(card: LunarisBarSettings.Card) {
         Text(
             "${((brightness - min) / (max - min) * 100).roundToInt()}%",
             style = MaterialTheme.typography.displaySmall,
-            color = LocalLunarisBarColors.current.accent,
+            color = LocalAxBarColors.current.accent,
         )
-    LunarisBarControlSlider(
+    AxBarControlSlider(
         card,
         value = brightness,
         onValueChange = {
@@ -647,7 +647,7 @@ private fun LunarisBarBrightness(card: LunarisBarSettings.Card) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.lunaris_bar_auto_brightness), modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.ax_bar_auto_brightness), modifier = Modifier.weight(1f))
         Switch(
             checked = automatic,
             onCheckedChange = {
@@ -664,7 +664,7 @@ private fun LunarisBarBrightness(card: LunarisBarSettings.Card) {
 }
 
 @Composable
-private fun LunarisBarFlashlight(card: LunarisBarSettings.Card) {
+private fun AxBarFlashlight(card: AxBarSettings.Card) {
     val controller = remember { Dependency.get(FlashlightController::class.java) }
     var enabled by remember { mutableStateOf(controller.isEnabled) }
     var available by remember { mutableStateOf(controller.isAvailable) }
@@ -693,14 +693,14 @@ private fun LunarisBarFlashlight(card: LunarisBarSettings.Card) {
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(if (enabled) R.string.lunaris_bar_on else R.string.lunaris_bar_off),
+            stringResource(if (enabled) R.string.ax_bar_on else R.string.ax_bar_off),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f),
         )
         Switch(enabled = available, checked = enabled, onCheckedChange = controller::setFlashlight)
     }
     if (controller.isStrengthControlSupported && controller.maxLevel > 1) {
-        LunarisBarControlSlider(
+        AxBarControlSlider(
             card,
             value = level.coerceIn(1f, controller.maxLevel.toFloat()),
             onValueChange = {
@@ -715,15 +715,15 @@ private fun LunarisBarFlashlight(card: LunarisBarSettings.Card) {
 }
 
 @Composable
-private fun LunarisBarBattery(card: LunarisBarSettings.Card) {
-    val battery = rememberLunarisBarBattery()
+private fun AxBarBattery(card: AxBarSettings.Card) {
+    val battery = rememberAxBarBattery()
     val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0
     val scale = (battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).coerceAtLeast(1)
-    LunarisBarBatteryDetails(card, battery, level, scale)
+    AxBarBatteryDetails(card, battery, level, scale)
 }
 
 @Composable
-internal fun rememberLunarisBarBattery(): Intent? {
+internal fun rememberAxBarBattery(): Intent? {
     val context = LocalContext.current
     var battery by remember { mutableStateOf<Intent?>(null) }
     DisposableEffect(context) {
@@ -745,16 +745,16 @@ internal fun rememberLunarisBarBattery(): Intent? {
 }
 
 @Composable
-private fun LunarisBarBatteryDetails(
-    card: LunarisBarSettings.Card,
+private fun AxBarBatteryDetails(
+    card: AxBarSettings.Card,
     battery: Intent?,
     level: Int,
     scale: Int,
 ) {
-    val colors = LocalLunarisBarColors.current
-    val batteryColors = lunarisBarCardPalette(card, "battery", 5, colors.surface to colors.content)
-    val detailColors = lunarisBarCardPalette(card, "details", 2, colors.surface to colors.content)
-    val buttonColors = lunarisBarCardPalette(card, "button", 5, colors.accent to colors.content)
+    val colors = LocalAxBarColors.current
+    val batteryColors = axBarCardPalette(card, "battery", 5, colors.surface to colors.content)
+    val detailColors = axBarCardPalette(card, "details", 2, colors.surface to colors.content)
+    val buttonColors = axBarCardPalette(card, "button", 5, colors.accent to colors.content)
     val context = LocalContext.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -762,7 +762,7 @@ private fun LunarisBarBatteryDetails(
     ) {
         Box(
             Modifier.size(88.dp)
-                .clip(lunarisBarIconShape(card.integer("icon_shape", 2, 0, 31)))
+                .clip(axBarIconShape(card.integer("icon_shape", 2, 0, 31)))
                 .background(batteryColors.first)
                 .padding(6.dp),
             contentAlignment = Alignment.Center,
@@ -781,7 +781,7 @@ private fun LunarisBarBatteryDetails(
         }
         Column(
             Modifier.weight(1f)
-                .clip(LunarisBarSquircle(24.dp))
+                .clip(AxBarSquircle(24.dp))
                 .background(detailColors.first)
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -800,29 +800,29 @@ private fun LunarisBarBatteryDetails(
                 Text(
                     stringResource(
                         if ((battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0)
-                            R.string.lunaris_bar_charging
-                        else R.string.lunaris_bar_on_battery
+                            R.string.ax_bar_charging
+                        else R.string.ax_bar_on_battery
                     )
                 )
             }
         }
     }
     Button(
-        onClick = { lunarisBarLaunch(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
-        shape = lunarisBarButtonShape(card.integer("toggle_shape", 20, 0, 31)),
+        onClick = { axBarLaunch(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
+        shape = axBarButtonShape(card.integer("toggle_shape", 20, 0, 31)),
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = buttonColors.first,
                 contentColor = buttonColors.second,
             ),
     ) {
-        Text(stringResource(R.string.lunaris_bar_battery_settings))
+        Text(stringResource(R.string.ax_bar_battery_settings))
     }
 }
 
 @Composable
-private fun LunarisBarControlSlider(
-    card: LunarisBarSettings.Card,
+private fun AxBarControlSlider(
+    card: AxBarSettings.Card,
     value: Float,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -832,9 +832,9 @@ private fun LunarisBarControlSlider(
 ) {
     val style = card.integer("slider_style", 0, 0, 2)
     val scheme = MaterialTheme.colorScheme
-    val active = lunarisBarCardPalette(card, "slider", 5, scheme.primary to scheme.onPrimary)
+    val active = axBarCardPalette(card, "slider", 5, scheme.primary to scheme.onPrimary)
     val track =
-        lunarisBarCardPalette(
+        axBarCardPalette(
             card,
             "track",
             2,
@@ -885,13 +885,13 @@ private fun LunarisBarControlSlider(
 }
 
 @Composable
-internal fun lunarisBarCardPalette(
-    card: LunarisBarSettings.Card,
+internal fun axBarCardPalette(
+    card: AxBarSettings.Card,
     part: String,
     default: Int,
     fallback: Pair<Color, Color>,
 ): Pair<Color, Color> {
-    val suffix = if (LocalLunarisBarColors.current.dark) "night" else "day"
+    val suffix = if (LocalAxBarColors.current.dark) "night" else "day"
     val palette =
         card.integer(
             "${part}_palette_$suffix",
@@ -916,5 +916,5 @@ internal fun lunarisBarCardPalette(
                     Int.MAX_VALUE,
                 )
             )
-    return rememberLunarisBarPalette(palette, custom)
+    return rememberAxBarPalette(palette, custom)
 }

@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import com.android.systemui.animation.ActivityTransitionAnimator
 import com.android.systemui.animation.TransitionAnimator
-import com.android.systemui.statusbar.featurepods.popups.data.repository.LunarisBarTransitionState
+import com.android.systemui.statusbar.featurepods.popups.data.repository.AxBarTransitionState
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipModel
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupContentModel
 import java.util.UUID
@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 
 /** Measures the destination even while the player is foregrounded and its chip is hidden. */
 @Composable
-internal fun LunarisBarMediaTarget(
+internal fun AxBarMediaTarget(
     chip: PopupChipModel.Shown,
     cutoutSpec: DynamicIslandCutoutSpec,
     pageCount: Int,
@@ -70,13 +70,13 @@ internal fun LunarisBarMediaTarget(
 
                 override fun onViewDetachedFromWindow(view: View) {
                     clearBounds()
-                    LunarisBarTransitionState.clear(owner)
+                    AxBarTransitionState.clear(owner)
                 }
             }
         view.addOnAttachStateChangeListener(listener)
         onDispose {
             view.removeOnAttachStateChangeListener(listener)
-            LunarisBarTransitionState.clear(owner)
+            AxBarTransitionState.clear(owner)
         }
     }
     SideEffect {
@@ -91,7 +91,7 @@ internal fun LunarisBarMediaTarget(
                 packageName != null &&
                 userId != null
         ) {
-            LunarisBarTransitionState.update(
+            AxBarTransitionState.update(
                 owner,
                 packageName,
                 userId,
@@ -100,11 +100,11 @@ internal fun LunarisBarMediaTarget(
                 destination,
             )
         } else {
-            LunarisBarTransitionState.clear(owner)
+            AxBarTransitionState.clear(owner)
         }
     }
     Layout(
-        content = { LunarisBarChip(chip, pageCount, cutoutSpec, onTap = {}, measuring = true) },
+        content = { AxBarChip(chip, pageCount, cutoutSpec, onTap = {}, measuring = true) },
         modifier =
             modifier.onGloballyPositioned { coordinates ->
                 if (!view.isAttachedToWindow || !coordinates.isAttached) {
@@ -131,7 +131,7 @@ internal fun LunarisBarMediaTarget(
 }
 
 /** An ephemeral launch origin; no return transition is registered for icon or Recents launches. */
-internal fun lunarisBarLaunchController(
+internal fun axBarLaunchController(
     view: View,
     bounds: Rect?,
     reducedMotion: Boolean,
@@ -152,7 +152,7 @@ internal fun lunarisBarLaunchController(
         override val isLaunching = true
         override val transitionCookie =
             if (ActivityTransitionAnimator.shellMigrationEnabled()) {
-                ActivityTransitionAnimator.TransitionCookie("LunarisBar_${UUID.randomUUID()}")
+                ActivityTransitionAnimator.TransitionCookie("AxBar_${UUID.randomUUID()}")
             } else null
 
         override fun onTransitionAnimationStart(isExpandingFullyAbove: Boolean) {

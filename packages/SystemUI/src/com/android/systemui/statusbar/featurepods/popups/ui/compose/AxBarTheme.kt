@@ -40,13 +40,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-internal data class LunarisBarState(
-    val settings: LunarisBarSettings = LunarisBarSettings(),
+internal data class AxBarState(
+    val settings: AxBarSettings = AxBarSettings(),
     val alternativeAnimation: Boolean = true,
     val alternativeMedia: Boolean = true,
     val alternativeFlashlight: Boolean = true,
@@ -55,7 +55,7 @@ internal data class LunarisBarState(
     val screenHeight: Int = 0,
 )
 
-internal data class LunarisBarColors(
+internal data class AxBarColors(
     val surface: Color = Color.Black,
     val content: Color = Color.White,
     val miniSurface: Color = surface,
@@ -65,61 +65,61 @@ internal data class LunarisBarColors(
     val dark: Boolean = true,
 )
 
-internal val LocalLunarisBarState = staticCompositionLocalOf { LunarisBarState() }
-internal val LocalLunarisBarColors = staticCompositionLocalOf { LunarisBarColors() }
+internal val LocalAxBarState = staticCompositionLocalOf { AxBarState() }
+internal val LocalAxBarColors = staticCompositionLocalOf { AxBarColors() }
 
-internal fun readLunarisBarState(context: Context): LunarisBarState {
+internal fun readAxBarState(context: Context): AxBarState {
     val resolver = context.contentResolver
     val userId = ActivityManager.getCurrentUser()
-    return LunarisBarState(
-        settings = LunarisBarSettings.read(resolver, userId),
+    return AxBarState(
+        settings = AxBarSettings.read(resolver, userId),
         alternativeAnimation =
             Settings.System.getIntForUser(
                 resolver,
-                LunarisBarSettings.ALTERNATIVE_ANIMATION,
+                AxBarSettings.ALTERNATIVE_ANIMATION,
                 1,
                 userId,
             ) != 0,
         alternativeMedia =
             Settings.System.getIntForUser(
                 resolver,
-                LunarisBarSettings.ALTERNATIVE_MEDIA,
+                AxBarSettings.ALTERNATIVE_MEDIA,
                 1,
                 userId,
             ) != 0,
         alternativeFlashlight =
             Settings.System.getIntForUser(
                 resolver,
-                LunarisBarSettings.ALTERNATIVE_FLASHLIGHT,
+                AxBarSettings.ALTERNATIVE_FLASHLIGHT,
                 1,
                 userId,
             ) != 0,
         userId = userId,
-        screenWidth = LunarisBarSettings.screenWidth(context),
-        screenHeight = LunarisBarSettings.screenHeight(context),
+        screenWidth = AxBarSettings.screenWidth(context),
+        screenHeight = AxBarSettings.screenHeight(context),
     )
 }
 
-internal fun observeLunarisBarState(context: Context) =
+internal fun observeAxBarState(context: Context) =
     callbackFlow {
             val observer =
                 object : ContentObserver(Handler(Looper.getMainLooper())) {
                     override fun onChange(selfChange: Boolean) {
-                        trySend(readLunarisBarState(context))
+                        trySend(readAxBarState(context))
                     }
                 }
             val receiver =
                 object : BroadcastReceiver() {
                     override fun onReceive(context: Context, intent: Intent) {
-                        trySend(readLunarisBarState(context))
+                        trySend(readAxBarState(context))
                     }
                 }
             for (key in
                 listOf(
-                    LunarisBarSettings.KEY,
-                    LunarisBarSettings.ALTERNATIVE_ANIMATION,
-                    LunarisBarSettings.ALTERNATIVE_MEDIA,
-                    LunarisBarSettings.ALTERNATIVE_FLASHLIGHT,
+                    AxBarSettings.KEY,
+                    AxBarSettings.ALTERNATIVE_ANIMATION,
+                    AxBarSettings.ALTERNATIVE_MEDIA,
+                    AxBarSettings.ALTERNATIVE_FLASHLIGHT,
                 )) {
                 context.contentResolver.registerContentObserver(
                     Settings.System.getUriFor(key),
@@ -135,7 +135,7 @@ internal fun observeLunarisBarState(context: Context) =
                 },
                 Context.RECEIVER_EXPORTED,
             )
-            trySend(readLunarisBarState(context))
+            trySend(readAxBarState(context))
             awaitClose {
                 context.contentResolver.unregisterContentObserver(observer)
                 context.unregisterReceiver(receiver)
@@ -144,11 +144,11 @@ internal fun observeLunarisBarState(context: Context) =
         .distinctUntilChanged()
 
 @Composable
-internal fun LunarisBarTheme(content: @Composable () -> Unit) {
+internal fun AxBarTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val state by
-        remember(context) { observeLunarisBarState(context) }
-            .collectAsState(initial = remember(context) { readLunarisBarState(context) })
+        remember(context) { observeAxBarState(context) }
+            .collectAsState(initial = remember(context) { readAxBarState(context) })
     val configuration = LocalConfiguration.current
     val settings = state.settings.forScreen(state.screenWidth, state.screenHeight)
     val dark =
@@ -164,7 +164,7 @@ internal fun LunarisBarTheme(content: @Composable () -> Unit) {
     val lightScheme = remember(context, configuration) { dynamicLightColorScheme(context) }
     val darkScheme = remember(context, configuration) { dynamicDarkColorScheme(context) }
     fun palette(mini: Boolean): Pair<Color, Color> =
-        lunarisBarPalette(
+        axBarPalette(
             settings.palette(mini, dark),
             scheme,
             lightScheme,
@@ -174,7 +174,7 @@ internal fun LunarisBarTheme(content: @Composable () -> Unit) {
     val (surface, foreground) = palette(false)
     val (miniSurface, miniForeground) = palette(true)
     val colors =
-        LunarisBarColors(
+        AxBarColors(
             surface = surface.copy(alpha = settings.opacity(false, dark)),
             content = foreground,
             miniSurface = miniSurface.copy(alpha = settings.opacity(true, dark)),
@@ -184,8 +184,8 @@ internal fun LunarisBarTheme(content: @Composable () -> Unit) {
             dark = dark,
         )
     CompositionLocalProvider(
-        LocalLunarisBarState provides state.copy(settings = settings),
-        LocalLunarisBarColors provides colors,
+        LocalAxBarState provides state.copy(settings = settings),
+        LocalAxBarColors provides colors,
     ) {
         MaterialTheme(
             colorScheme =
@@ -200,7 +200,7 @@ internal fun LunarisBarTheme(content: @Composable () -> Unit) {
     }
 }
 
-internal fun lunarisBarPalette(
+internal fun axBarPalette(
     index: Int,
     scheme: ColorScheme,
     light: ColorScheme = scheme,
@@ -232,10 +232,10 @@ internal fun lunarisBarPalette(
     }
 
 @Composable
-internal fun rememberLunarisBarPalette(index: Int, custom: Pair<Color, Color>): Pair<Color, Color> {
+internal fun rememberAxBarPalette(index: Int, custom: Pair<Color, Color>): Pair<Color, Color> {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val light = remember(context, configuration) { dynamicLightColorScheme(context) }
     val dark = remember(context, configuration) { dynamicDarkColorScheme(context) }
-    return lunarisBarPalette(index, MaterialTheme.colorScheme, light, dark, custom)
+    return axBarPalette(index, MaterialTheme.colorScheme, light, dark, custom)
 }

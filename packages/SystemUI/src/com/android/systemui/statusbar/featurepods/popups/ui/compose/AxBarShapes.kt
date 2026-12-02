@@ -33,14 +33,14 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.star
 import androidx.graphics.shapes.toPath
 
-private val lunarisBarShapes = mutableMapOf<Int, Shape>()
+private val axBarShapes = mutableMapOf<Int, Shape>()
 
-internal fun lunarisBarButtonShape(type: Int): Shape =
-    if (type == 20) CircleShape else lunarisBarIconShape(type)
+internal fun axBarButtonShape(type: Int): Shape =
+    if (type == 20) CircleShape else axBarIconShape(type)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun lunarisBarIconShape(type: Int): Shape =
-    lunarisBarShapes.getOrPut(type) {
+internal fun axBarIconShape(type: Int): Shape =
+    axBarShapes.getOrPut(type) {
         val polygon =
             when (type) {
                 3 ->

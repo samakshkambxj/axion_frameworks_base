@@ -72,8 +72,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.android.internal.util.lunaris.LunarisBarSettings
-import com.android.systemui.statusbar.featurepods.popups.data.repository.LunarisBarTransitionState
+import com.android.internal.util.axbar.AxBarSettings
+import com.android.systemui.statusbar.featurepods.popups.data.repository.AxBarTransitionState
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipId
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipModel
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupContentModel
@@ -102,10 +102,10 @@ fun StatusBarDynamicIslandContainer(
     mediaTransitionChip: PopupChipModel.Shown? = null,
     collapseForShade: Boolean = false,
 ) {
-    LunarisBarTheme {
-        val originalPopup = remember { LunarisBarOriginalPopupState() }
-        CompositionLocalProvider(LocalLunarisBarOriginalPopupState provides originalPopup) {
-            LunarisBarContainer(
+    AxBarTheme {
+        val originalPopup = remember { AxBarOriginalPopupState() }
+        CompositionLocalProvider(LocalAxBarOriginalPopupState provides originalPopup) {
+            AxBarContainer(
                 chips,
                 onMediaControlPopupVisibilityChanged,
                 onIslandBoundsChanged,
@@ -120,7 +120,7 @@ fun StatusBarDynamicIslandContainer(
 }
 
 @Composable
-private fun LunarisBarContainer(
+private fun AxBarContainer(
     chips: List<PopupChipModel.Shown>,
     onMediaControlPopupVisibilityChanged: (Boolean) -> Unit,
     onIslandBoundsChanged: (android.graphics.Rect) -> Unit,
@@ -130,12 +130,12 @@ private fun LunarisBarContainer(
     mediaTransitionChip: PopupChipModel.Shown?,
     collapseForShade: Boolean,
 ) {
-    val state = LocalLunarisBarState.current
+    val state = LocalAxBarState.current
     val settings = state.settings
     val context = LocalContext.current
     val view = LocalView.current
     val layoutDirection = LocalLayoutDirection.current
-    val alignment = LunarisBarAlignment.fromSetting(settings.alignment)
+    val alignment = AxBarAlignment.fromSetting(settings.alignment)
     var hostLeft by remember { mutableFloatStateOf(0f) }
     val shadeReveal =
         animateFloatAsState(
@@ -166,7 +166,7 @@ private fun LunarisBarContainer(
     val (widthScale, heightScale) = rememberDynamicIslandSizeScale()
     val camera =
         displayCutout.cutoutBounds?.takeIf {
-            lunarisBarCutoutMatches(alignment, it.center.x, displayCutout.windowWidthPx.toFloat())
+            axBarCutoutMatches(alignment, it.center.x, displayCutout.windowWidthPx.toFloat())
         }
     val configuredGap = settings.integer("camera_width", 25, 0, 120).dp * widthScale
     val cutoutSpec =
@@ -174,7 +174,7 @@ private fun LunarisBarContainer(
             cutoutBounds = camera,
             embeddedGapWidth =
                 if (camera != null) maxOf(configuredGap, displayCutout.embeddedGapWidth)
-                else if (alignment == LunarisBarAlignment.CENTER) configuredGap else 0.dp,
+                else if (alignment == AxBarAlignment.CENTER) configuredGap else 0.dp,
         )
     var selectedChipId by remember { mutableStateOf<PopupChipId?>(null) }
     var popupAnchorChip by remember { mutableStateOf<PopupChipModel.Shown?>(null) }
@@ -188,8 +188,8 @@ private fun LunarisBarContainer(
     var lastDirection by remember { mutableIntStateOf(1) }
     var squishTrigger by remember { mutableIntStateOf(0) }
     var mediaArrival by remember { mutableStateOf(false) }
-    val squish = rememberLunarisBarMediaTransitionSquish(squishTrigger, settings)
-    val targetRequestVersion by LunarisBarTransitionState.targetRequestVersion.collectAsState()
+    val squish = rememberAxBarMediaTransitionSquish(squishTrigger, settings)
+    val targetRequestVersion by AxBarTransitionState.targetRequestVersion.collectAsState()
 
     fun withIslandLaunch(chip: PopupChipModel.Shown): PopupChipModel.Shown {
         val content = chip.popupContent as? PopupContentModel.Media ?: return chip
@@ -206,7 +206,7 @@ private fun LunarisBarContainer(
                                         mainChipBounds
                                     else companionChipBounds
                                 val controller =
-                                    lunarisBarLaunchController(
+                                    axBarLaunchController(
                                         view,
                                         bounds,
                                         settings.isReducedMotion,
@@ -259,7 +259,7 @@ private fun LunarisBarContainer(
             mediaTransitionChip != null &&
                 media != null &&
                 display != null &&
-                LunarisBarTransitionState.consumeTargetRequest(
+                AxBarTransitionState.consumeTargetRequest(
                     media.packageName,
                     media.sourceUserId ?: -1,
                     display.displayId,
@@ -376,12 +376,12 @@ private fun LunarisBarContainer(
     val showCompanion = settings.isCompanionEnabled && chips.size >= COMPANION_MIN_TASKS
     val companionOnRight =
         when (alignment) {
-            LunarisBarAlignment.LEFT -> true
-            LunarisBarAlignment.RIGHT -> false
-            LunarisBarAlignment.CENTER -> lastDirection >= 0
+            AxBarAlignment.LEFT -> true
+            AxBarAlignment.RIGHT -> false
+            AxBarAlignment.CENTER -> lastDirection >= 0
         }
     val companionAtEnd = companionOnRight == (layoutDirection == LayoutDirection.Ltr)
-    val balanceCompanion = alignment == LunarisBarAlignment.CENTER
+    val balanceCompanion = alignment == AxBarAlignment.CENTER
     val companionChip =
         if (showCompanion) {
             chips.getOrNull((selectedIndex + lastDirection).mod(chips.size))
@@ -435,12 +435,12 @@ private fun LunarisBarContainer(
                 chips.size + if (chips.any { it.chipId == media.chipId }) 0 else 1
             val destinationCompanion =
                 settings.isCompanionEnabled && destinationCount >= COMPANION_MIN_TASKS
-            LunarisBarPositionedContent(cutoutSpec, alignment, settings, hostLeft) {
+            AxBarPositionedContent(cutoutSpec, alignment, settings, hostLeft) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (destinationCompanion && (balanceCompanion || !companionAtEnd)) {
                         Spacer(Modifier.width(companionBalance))
                     }
-                    LunarisBarMediaTarget(
+                    AxBarMediaTarget(
                         media,
                         cutoutSpec,
                         if (destinationCompanion) 1 else destinationCount,
@@ -480,7 +480,7 @@ private fun LunarisBarContainer(
 
         if (selectedChip == null) return@Box
 
-        LunarisBarPositionedContent(
+        AxBarPositionedContent(
             cutoutSpec,
             alignment,
             settings,
@@ -490,7 +490,7 @@ private fun LunarisBarContainer(
         ) {
             if (state.useOriginalMotion) {
                 val threshold = with(LocalDensity.current) { 36.dp.toPx() }
-                LunarisBarOriginalChips(
+                AxBarOriginalChips(
                     chips = chips,
                     selectedChip = selectedChip,
                     companionChip = companionChip,
@@ -510,7 +510,7 @@ private fun LunarisBarContainer(
                             }
                         if (gesture != null) {
                             val launchableChip = withIslandLaunch(selectedChip)
-                            lunarisBarAction(
+                            axBarAction(
                                 settings.text(gesture.first, gesture.second),
                                 context,
                                 launchableChip,
@@ -521,7 +521,7 @@ private fun LunarisBarContainer(
                         }
                     },
                 ) { chip, expansion, peek, onMainSizeChanged ->
-                    LunarisBarChip(
+                    AxBarChip(
                         viewModel = withIslandLaunch(chip),
                         pageCount = effectivePageCount,
                         cutoutSpec = cutoutSpec,
@@ -547,7 +547,7 @@ private fun LunarisBarContainer(
                         },
                     )
                 }
-                return@LunarisBarPositionedContent
+                return@AxBarPositionedContent
             }
             Row(
                 modifier =
@@ -564,7 +564,7 @@ private fun LunarisBarContainer(
                         Spacer(modifier = Modifier.size(companionDiameter))
                         Spacer(modifier = Modifier.width(DynamicIslandCompanionGap))
                     } else {
-                        LunarisBarChip(
+                        AxBarChip(
                             viewModel = withIslandLaunch(companionChip),
                             collapseForShade = collapseForShade,
                             shadeReveal = shadeReveal,
@@ -590,9 +590,9 @@ private fun LunarisBarContainer(
                     modifier = Modifier.weight(1f, fill = false),
                     contentAlignment =
                         when (alignment) {
-                            LunarisBarAlignment.LEFT -> AbsoluteAlignment.CenterLeft
-                            LunarisBarAlignment.RIGHT -> AbsoluteAlignment.CenterRight
-                            LunarisBarAlignment.CENTER -> Alignment.Center
+                            AxBarAlignment.LEFT -> AbsoluteAlignment.CenterLeft
+                            AxBarAlignment.RIGHT -> AbsoluteAlignment.CenterRight
+                            AxBarAlignment.CENTER -> Alignment.Center
                         },
                     transitionSpec = {
                         val isMediaTransition =
@@ -684,7 +684,7 @@ private fun LunarisBarContainer(
                     val maxFollowPx = with(LocalDensity.current) { 40.dp.toPx() }
                     val dragScope = rememberCoroutineScope()
 
-                    LunarisBarChip(
+                    AxBarChip(
                         viewModel = launchableChip,
                         collapseForShade = collapseForShade,
                         shadeReveal = shadeReveal,
@@ -711,7 +711,7 @@ private fun LunarisBarContainer(
                                                     abs(verticalDragAccumulator) >= thresholdPx &&
                                                         abs(verticalDragAccumulator) >
                                                             abs(dragAccumulator) -> {
-                                                        lunarisBarAction(
+                                                        axBarAction(
                                                             settings.text(
                                                                 if (verticalDragAccumulator < 0)
                                                                     "gesture_swipe_up"
@@ -729,7 +729,7 @@ private fun LunarisBarContainer(
                                                         true
                                                     }
                                                     dragAccumulator <= -thresholdPx -> {
-                                                        lunarisBarAction(
+                                                        axBarAction(
                                                             settings.text(
                                                                 "gesture_swipe_left",
                                                                 "next_card",
@@ -743,7 +743,7 @@ private fun LunarisBarContainer(
                                                         true
                                                     }
                                                     dragAccumulator >= thresholdPx -> {
-                                                        lunarisBarAction(
+                                                        axBarAction(
                                                             settings.text(
                                                                 "gesture_swipe_right",
                                                                 "previous_card",
@@ -817,7 +817,7 @@ private fun LunarisBarContainer(
                     if (companionAtEnd) {
                         Spacer(modifier = Modifier.width(DynamicIslandCompanionGap))
                         if (showCompanionChip) {
-                            LunarisBarChip(
+                            AxBarChip(
                                 viewModel = withIslandLaunch(companionChip),
                                 collapseForShade = collapseForShade,
                                 shadeReveal = shadeReveal,
@@ -847,10 +847,10 @@ private fun LunarisBarContainer(
 }
 
 @Composable
-private fun LunarisBarPositionedContent(
+private fun AxBarPositionedContent(
     cutoutSpec: DynamicIslandCutoutSpec,
-    alignment: LunarisBarAlignment,
-    settings: LunarisBarSettings,
+    alignment: AxBarAlignment,
+    settings: AxBarSettings,
     hostLeft: Float,
     reveal: Float = 1f,
     collapseBounds: Rect? = null,
@@ -869,7 +869,7 @@ private fun LunarisBarPositionedContent(
         val gap = cutoutSpec.embeddedGapWidth.toPx()
         val offset = settings.offsetX.dp.toPx()
         val edge =
-            lunarisBarChipLeft(
+            axBarChipLeft(
                 alignment,
                 windowWidth,
                 0f,
@@ -881,16 +881,16 @@ private fun LunarisBarPositionedContent(
             )
         val availableWidth =
             when (alignment) {
-                    LunarisBarAlignment.LEFT -> windowWidth - margin - edge
-                    LunarisBarAlignment.RIGHT -> edge - margin
-                    LunarisBarAlignment.CENTER -> windowWidth - 2f * margin
+                    AxBarAlignment.LEFT -> windowWidth - margin - edge
+                    AxBarAlignment.RIGHT -> edge - margin
+                    AxBarAlignment.CENTER -> windowWidth - 2f * margin
                 }
                 .roundToInt()
                 .coerceIn(1, constraints.maxWidth.coerceAtLeast(1))
         val placeable =
             measurables.single().measure(constraints.copy(minWidth = 0, maxWidth = availableWidth))
         val left =
-            lunarisBarChipLeft(
+            axBarChipLeft(
                 alignment,
                 windowWidth,
                 placeable.width.toFloat(),
@@ -935,9 +935,9 @@ private fun LunarisBarPositionedContent(
 }
 
 @Composable
-private fun rememberLunarisBarMediaTransitionSquish(
+private fun rememberAxBarMediaTransitionSquish(
     trigger: Int,
-    settings: LunarisBarSettings,
+    settings: AxBarSettings,
 ): State<Float> {
     val squish = remember { Animatable(0f, visibilityThreshold = 0.005f) }
     var lastTrigger by remember { mutableIntStateOf(0) }

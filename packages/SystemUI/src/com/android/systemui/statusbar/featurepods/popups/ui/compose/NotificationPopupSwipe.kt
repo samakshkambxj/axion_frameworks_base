@@ -101,7 +101,7 @@ internal fun rememberNotificationPopupSwipe(
     onTouchChanged: (Boolean) -> Unit,
 ): NotificationPopupSwipe? {
     if (chipId == null) return null
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val currentDismiss by rememberUpdatedState(onDismiss)

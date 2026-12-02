@@ -22,7 +22,7 @@ import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-object LunarisBarTransitionState {
+object AxBarTransitionState {
     private data class Target(
         val owner: Any,
         val packageName: String,

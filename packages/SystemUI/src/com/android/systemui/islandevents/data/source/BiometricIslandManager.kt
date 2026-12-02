@@ -59,4 +59,3 @@ constructor(private val keyguardUpdateMonitor: KeyguardUpdateMonitor) {
         _biometricEvent.value = null
     }
 }
-

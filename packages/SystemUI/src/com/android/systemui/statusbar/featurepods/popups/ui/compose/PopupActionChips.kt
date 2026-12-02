@@ -46,7 +46,7 @@ fun PopupActionChips(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val scheme = MaterialTheme.colorScheme
     val view = LocalView.current
     FlowRow(
@@ -77,7 +77,7 @@ fun PopupActionChips(
                     action.onClick()
                 },
                 modifier = Modifier.heightIn(min = 48.dp),
-                shape = lunarisBarButtonShape(settings.integer("card_button_shape", 20, 0, 31)),
+                shape = axBarButtonShape(settings.integer("card_button_shape", 20, 0, 31)),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                 colors =
                     ButtonDefaults.buttonColors(

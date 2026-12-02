@@ -240,7 +240,7 @@ constructor(
         fun settings(action: String) {
             actions +=
                 PopupActionModel(
-                    context.getString(R.string.lunaris_bar_settings),
+                    context.getString(R.string.ax_bar_settings),
                     {
                         activityStarter.postStartActivityDismissingKeyguard(
                             Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -416,12 +416,12 @@ constructor(
                                     intent == declineIntent || intent == hangUpIntent ->
                                         PopupActionRole.EndCall
                                     matches(
-                                        context.getString(R.string.lunaris_bar_answer),
+                                        context.getString(R.string.ax_bar_answer),
                                         "answer",
                                         "accept",
                                     ) -> PopupActionRole.AnswerCall
                                     matches(
-                                        context.getString(R.string.lunaris_bar_end_call),
+                                        context.getString(R.string.ax_bar_end_call),
                                         context.getString(
                                             com.android.internal.R.string
                                                 .call_notification_decline_action
@@ -445,12 +445,12 @@ constructor(
                             Triple(
                                 answerIntent,
                                 PopupActionRole.AnswerCall,
-                                R.string.lunaris_bar_answer,
+                                R.string.ax_bar_answer,
                             ),
                             Triple(
                                 declineIntent ?: hangUpIntent,
                                 PopupActionRole.EndCall,
-                                R.string.lunaris_bar_end_call,
+                                R.string.ax_bar_end_call,
                             ),
                         )
                         .forEach { (intent, role, label) ->

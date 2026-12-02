@@ -70,7 +70,7 @@ internal fun CallPopup(
                 },
             )
             .joinToString(" · ")
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val context = LocalContext.current
     val audioManager = remember(context) { context.getSystemService(AudioManager::class.java) }
     val scope = rememberCoroutineScope()
@@ -162,10 +162,10 @@ internal fun CallPopup(
             }
         }
 
-    LunarisBarCard(modifier) {
+    AxBarCard(modifier) {
         Box(Modifier.fillMaxWidth()) {
             Box(Modifier.padding(end = if (model.appIcon != null) 36.dp else 0.dp)) {
-                LunarisBarCardHeader(
+                AxBarCardHeader(
                     title = model.title,
                     subtitle = subtitle,
                     icon = model.icon,
@@ -181,7 +181,7 @@ internal fun CallPopup(
                         Modifier.align(Alignment.TopEnd)
                             .size(28.dp)
                             .clip(
-                                lunarisBarIconShape(settings.integer("card_icon_shape", 2, 0, 31))
+                                axBarIconShape(settings.integer("card_icon_shape", 2, 0, 31))
                             ),
                     tint = Color.Unspecified,
                 )
@@ -195,7 +195,7 @@ internal fun CallPopup(
                     else -> 2
                 }
             },
-            LocalLunarisBarColors.current.accent,
+            LocalAxBarColors.current.accent,
         )
     }
 }

@@ -72,7 +72,7 @@ internal fun ColorOsPopupMotion(
     swipe: NotificationPopupSwipe? = null,
     content: @Composable () -> Unit,
 ) {
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val density = LocalDensity.current
     val view = LocalView.current
     val margin = with(density) { 12.dp.roundToPx() }
@@ -104,7 +104,7 @@ internal fun ColorOsPopupMotion(
             else maxOf(origin.bottom + gap, topInsetPx.toFloat()))
             .coerceIn(0f, (rootSize.height - margin).coerceAtLeast(0).toFloat())
     val targetLeft =
-        lunarisBarPopupLeft(
+        axBarPopupLeft(
             origin.center.x,
             contentSize.width.toFloat(),
             rootSize.width.toFloat(),
@@ -166,7 +166,7 @@ internal fun ColorOsPopupMotion(
 
     val popupShape =
         remember(settings.expandedShape, settings.cornerRadius) {
-            lunarisBarExpandedShape(settings)
+            axBarExpandedShape(settings)
         }
     val contentBounds = Size(contentSize.width.toFloat(), contentSize.height.toFloat())
     val startScale =
@@ -198,7 +198,7 @@ internal fun ColorOsPopupMotion(
             (swipe?.translation ?: Offset.Zero) * position.value
     val frameWidth = revealBounds.width * cardScale
     val frameHeight = revealBounds.height * cardScale
-    val frameLeft = lunarisBarPopupLeft(center.x, frameWidth, rootSize.width.toFloat(), 0f)
+    val frameLeft = axBarPopupLeft(center.x, frameWidth, rootSize.width.toFloat(), 0f)
     val frameTop =
         (center.y - frameHeight / 2f).coerceIn(
             0f,
@@ -218,7 +218,7 @@ internal fun ColorOsPopupMotion(
             isVisible -> alpha.value * (position.value / 0.16f).coerceIn(0f, 1f)
             else -> alpha.value * ((position.value - 0.16f) / 0.32f).coerceIn(0f, 1f)
         }
-    LunarisBarPopupTouchRegion(
+    AxBarPopupTouchRegion(
         enabled = allowOutsideInteraction,
         bounds = if (isVisible && ready) frame else Rect.Zero,
         secondaryBounds = if (canInteract) secondaryBounds else Rect.Zero,
@@ -267,7 +267,7 @@ internal fun ColorOsPopupMotion(
                     .then(if (canInteract) Modifier else Modifier.clearAndSetSemantics {}),
                 propagateMinConstraints = true,
             ) {
-                LunarisBarSurface(
+                AxBarSurface(
                     shape = popupShape,
                     blurAlpha = if (swipe != null) surfaceAlpha else 1f,
                     background =
@@ -325,7 +325,7 @@ internal fun ColorOsPopupMotion(
                 )
             )
         val secondaryLeft =
-            lunarisBarPopupLeft(
+            axBarPopupLeft(
                 destination.center.x,
                 secondary.width.toFloat(),
                 constraints.maxWidth.toFloat(),

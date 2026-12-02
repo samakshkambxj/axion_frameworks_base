@@ -16,10 +16,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 
-internal const val LunarisBarCameraGap = "lunaris_camera_gap"
+internal const val AxBarCameraGap = "lunaris_camera_gap"
 
 @Composable
-internal fun LunarisBarChipRow(
+internal fun AxBarChipRow(
     centerCamera: Boolean,
     spacing: Dp,
     companion: Boolean,
@@ -38,7 +38,7 @@ internal fun LunarisBarChipRow(
         return
     }
     Layout(content = content, modifier = modifier) { measurables, constraints ->
-        val gapIndex = measurables.indexOfFirst { it.layoutId == LunarisBarCameraGap }
+        val gapIndex = measurables.indexOfFirst { it.layoutId == AxBarCameraGap }
         val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
         val gap = measurables[gapIndex].measure(childConstraints)
         val sideChildCount = maxOf(gapIndex, measurables.size - gapIndex - 1, 1)

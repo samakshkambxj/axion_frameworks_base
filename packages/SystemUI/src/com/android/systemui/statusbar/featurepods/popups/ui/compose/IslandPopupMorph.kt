@@ -165,9 +165,9 @@ internal fun IslandPopupMorph(
     swipe: NotificationPopupSwipe? = null,
     content: @Composable () -> Unit,
 ) {
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val blurNotification = swipe != null && settings.enabled("capsule_blur", false)
-    val popupShape = lunarisBarExpandedShape(settings)
+    val popupShape = axBarExpandedShape(settings)
     val density = LocalDensity.current
     val view = LocalView.current
     val margin = with(density) { 12.dp.roundToPx() }
@@ -205,7 +205,7 @@ internal fun IslandPopupMorph(
             else maxOf(origin.bottom + gap, topInsetPx.toFloat()))
             .coerceAtLeast(0f)
     val targetLeft =
-        lunarisBarPopupLeft(
+        axBarPopupLeft(
             origin.center.x,
             contentSize.width.toFloat(),
             rootSize.width.toFloat(),
@@ -384,7 +384,7 @@ internal fun IslandPopupMorph(
         } else animatedFrame
     val frameWidth = rawFrame.width.coerceIn(0f, rootSize.width.toFloat())
     val frameHeight = rawFrame.height.coerceIn(0f, rootSize.height.toFloat())
-    val frameLeft = lunarisBarPopupLeft(rawFrame.center.x, frameWidth, rootSize.width.toFloat(), 0f)
+    val frameLeft = axBarPopupLeft(rawFrame.center.x, frameWidth, rootSize.width.toFloat(), 0f)
     val frameTop = rawFrame.top.coerceIn(0f, (rootSize.height - frameHeight).coerceAtLeast(0f))
     val frame = Rect(frameLeft, frameTop, frameLeft + frameWidth, frameTop + frameHeight)
     val expansion =
@@ -397,7 +397,7 @@ internal fun IslandPopupMorph(
     val currentBodyAlpha by rememberUpdatedState(if (swipe != null) contentFade.value else bodyAlpha)
     val currentBounds by rememberUpdatedState(frame)
     val secondaryLeft =
-        lunarisBarPopupLeft(
+        axBarPopupLeft(
             frame.center.x,
             secondarySize.width.toFloat(),
             rootSize.width.toFloat(),
@@ -411,7 +411,7 @@ internal fun IslandPopupMorph(
             frame.bottom + gap + secondarySize.height,
         )
     val currentSecondaryBounds by rememberUpdatedState(secondaryBounds)
-    LunarisBarPopupTouchRegion(
+    AxBarPopupTouchRegion(
         enabled = allowOutsideInteraction,
         bounds = if (isVisible) frame else Rect.Zero,
         secondaryBounds = if (isVisible) secondaryBounds else Rect.Zero,
@@ -513,7 +513,7 @@ internal fun IslandPopupMorph(
             ) {
                 if (geometry != null) {
                     CompositionLocalProvider(LocalIslandPopupRevealMillis provides 260f) {
-                        LunarisBarSurface(
+                        AxBarSurface(
                             shape = popupShape,
                             blurAlpha = if (swipe != null) surfaceFade.value else 1f,
                             background =

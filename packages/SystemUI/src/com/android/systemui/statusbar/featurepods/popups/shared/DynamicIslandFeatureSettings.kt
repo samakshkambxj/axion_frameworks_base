@@ -213,5 +213,5 @@ object DynamicIslandFeatureSettings {
             )
             trySend(context.contentResolver.readDynamicIslandScale(key))
             awaitClose { context.contentResolver.unregisterContentObserver(observer) }
-        }   
+        }
 }

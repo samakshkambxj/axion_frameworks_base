@@ -79,9 +79,9 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: MediaSeekBarStyle) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+internal fun AxBarMediaPopup(model: MediaControlChipModel, seekBarStyle: MediaSeekBarStyle) {
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     val artwork = (model.artworkIcon as? IconModel.Loaded)?.drawable
     var scrubbing by remember(model.packageName, model.songName) { mutableStateOf(false) }
     var position by
@@ -212,7 +212,7 @@ internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: Me
                         it,
                         modifier =
                             Modifier.size(56.dp)
-                                .clip(lunarisBarIconShape(settings.artworkShape))
+                                .clip(axBarIconShape(settings.artworkShape))
                                 .combinedClickable(
                                     onClick = { model.openApp?.invoke() },
                                     onLongClick = { showSlider = !showSlider },
@@ -252,7 +252,7 @@ internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: Me
                             it,
                             modifier =
                                 Modifier.size(32.dp)
-                                    .clip(lunarisBarIconShape(4))
+                                    .clip(axBarIconShape(4))
                                     .combinedClickable(onClick = { model.openApp?.invoke() }),
                             tint = Color.Unspecified,
                         )
@@ -264,7 +264,7 @@ internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: Me
                     model.appName,
                     modifier =
                         Modifier.align(Alignment.CenterHorizontally)
-                            .clip(lunarisBarIconShape(20))
+                            .clip(axBarIconShape(20))
                             .background(colors.content.copy(alpha = 0.12f))
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
@@ -312,21 +312,21 @@ internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: Me
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                LunarisBarMediaButton(
+                AxBarMediaButton(
                     action = model.customActions.firstOrNull(),
                     fallbackIcon = Icons.Outlined.FavoriteBorder,
-                    fallbackDescription = stringResource(R.string.lunaris_bar_media_favorite),
+                    fallbackDescription = stringResource(R.string.ax_bar_media_favorite),
                 )
-                LunarisBarMediaButton(model.transportActions?.prevOrCustom ?: model.previousAction)
-                LunarisBarMediaButton(
+                AxBarMediaButton(model.transportActions?.prevOrCustom ?: model.previousAction)
+                AxBarMediaButton(
                     model.transportActions?.playOrPause ?: model.playOrPause,
                     primary = true,
                 )
-                LunarisBarMediaButton(model.transportActions?.nextOrCustom ?: model.nextAction)
-                LunarisBarMediaButton(
+                AxBarMediaButton(model.transportActions?.nextOrCustom ?: model.nextAction)
+                AxBarMediaButton(
                     action = null,
                     fallbackIcon = Icons.Outlined.Sensors,
-                    fallbackDescription = stringResource(R.string.lunaris_bar_media_output),
+                    fallbackDescription = stringResource(R.string.ax_bar_media_output),
                     onClick = model.openOutput,
                 )
             }
@@ -335,20 +335,20 @@ internal fun LunarisBarMediaPopup(model: MediaControlChipModel, seekBarStyle: Me
 }
 
 @Composable
-private fun LunarisBarMediaButton(
+private fun AxBarMediaButton(
     action: MediaAction?,
     primary: Boolean = false,
     fallbackIcon: ImageVector? = null,
     fallbackDescription: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     val view = LocalView.current
     val enabled = onClick != null || action?.action != null
     Surface(
         modifier = Modifier.size(if (primary) 56.dp else 48.dp),
-        shape = lunarisBarIconShape(settings.integer("media_button_shape", 2, 0, 31)),
+        shape = axBarIconShape(settings.integer("media_button_shape", 2, 0, 31)),
         color = if (primary) colors.content.copy(alpha = 0.12f) else Color.Transparent,
         border = if (primary) BorderStroke(0.5.dp, colors.content.copy(alpha = 0.25f)) else null,
     ) {

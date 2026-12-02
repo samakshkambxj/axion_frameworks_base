@@ -33,18 +33,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun LunarisBarContentTheme(
+internal fun AxBarContentTheme(
     model: PopupContentModel,
     chipId: PopupChipId? = null,
     content: @Composable () -> Unit,
 ) {
-    val state = LocalLunarisBarState.current
+    val state = LocalAxBarState.current
     var settings = state.settings
-    val inherited = LocalLunarisBarColors.current
+    val inherited = LocalAxBarColors.current
     val card = (model as? PopupContentModel.Utility)?.card
     val media = (model as? PopupContentModel.Media)?.model
     val suffix = if (inherited.dark) "night" else "day"
-    val feature = model.lunarisBarFeature(chipId)?.let { "feature_$it" }
+    val feature = model.axBarFeature(chipId)?.let { "feature_$it" }
     if (media != null) {
         for (key in
             listOf("media_palette", "media_mini_left_palette", "media_mini_right_palette")) {
@@ -265,7 +265,7 @@ internal fun LunarisBarContentTheme(
                     )
                 )
         } else custom
-    val selected = rememberLunarisBarPalette(palette.coerceAtLeast(0), featureCustom)
+    val selected = rememberAxBarPalette(palette.coerceAtLeast(0), featureCustom)
     val cover =
         artworkColor?.let {
             val surface =
@@ -355,14 +355,14 @@ internal fun LunarisBarContentTheme(
             onSecondaryContainer = colors.content,
         )
     CompositionLocalProvider(
-        LocalLunarisBarState provides state.copy(settings = settings),
-        LocalLunarisBarColors provides colors,
+        LocalAxBarState provides state.copy(settings = settings),
+        LocalAxBarColors provides colors,
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }
 
-internal fun PopupContentModel.lunarisBarFeature(chipId: PopupChipId? = null): String? =
+internal fun PopupContentModel.axBarFeature(chipId: PopupChipId? = null): String? =
     when (this) {
         is PopupContentModel.SystemEvent -> kind.name.lowercase()
         is PopupContentModel.Alarm -> "alarm"
@@ -376,8 +376,8 @@ internal fun PopupContentModel.lunarisBarFeature(chipId: PopupChipId? = null): S
     }
 
 @Composable
-internal fun lunarisBarPartColors(part: String, fallback: Pair<Color, Color>): Pair<Color, Color> {
-    val settings = LocalLunarisBarState.current.settings
+internal fun axBarPartColors(part: String, fallback: Pair<Color, Color>): Pair<Color, Color> {
+    val settings = LocalAxBarState.current.settings
     return Color(
         settings.integer(
             "${part}_background",

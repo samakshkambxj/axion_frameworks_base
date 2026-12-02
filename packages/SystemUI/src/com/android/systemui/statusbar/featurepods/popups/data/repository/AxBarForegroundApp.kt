@@ -29,9 +29,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
 
-internal data class LunarisBarForegroundApp(val packageName: String, val userId: Int)
+internal data class AxBarForegroundApp(val packageName: String, val userId: Int)
 
-internal fun observeLunarisBarForegroundApp() =
+internal fun observeAxBarForegroundApp() =
     callbackFlow {
             val listener =
                 object : TaskStackChangeListener {
@@ -65,7 +65,7 @@ internal fun observeLunarisBarForegroundApp() =
             runCatching {
                     ActivityTaskManager.getService().focusedRootTaskInfo?.let { task ->
                         task.topActivity?.let {
-                            LunarisBarForegroundApp(it.packageName, task.userId)
+                            AxBarForegroundApp(it.packageName, task.userId)
                         }
                     }
                 }

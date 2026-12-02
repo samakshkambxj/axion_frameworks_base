@@ -80,7 +80,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.common.shared.model.Icon as IconModel
 import com.android.systemui.common.ui.compose.Icon
 import com.android.systemui.qs.composefragment.cosStatusGlow
@@ -95,7 +95,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun LunarisBarChip(
+internal fun AxBarChip(
     viewModel: PopupChipModel.Shown,
     pageCount: Int,
     cutoutSpec: DynamicIslandCutoutSpec,
@@ -113,8 +113,8 @@ internal fun LunarisBarChip(
     originalHidden: Boolean = false,
     onMainSizeChanged: (IntSize) -> Unit = {},
 ) {
-    LunarisBarContentTheme(viewModel.popupContent, viewModel.chipId) {
-        LunarisBarChipContent(
+    AxBarContentTheme(viewModel.popupContent, viewModel.chipId) {
+        AxBarChipContent(
             viewModel,
             pageCount,
             cutoutSpec,
@@ -136,7 +136,7 @@ internal fun LunarisBarChip(
 }
 
 @Composable
-private fun LunarisBarChipContent(
+private fun AxBarChipContent(
     viewModel: PopupChipModel.Shown,
     pageCount: Int,
     cutoutSpec: DynamicIslandCutoutSpec,
@@ -154,10 +154,10 @@ private fun LunarisBarChipContent(
     originalHidden: Boolean,
     onMainSizeChanged: (IntSize) -> Unit,
 ) {
-    val state = LocalLunarisBarState.current
+    val state = LocalAxBarState.current
     val settings = state.settings
     val original = state.useOriginalMotion && !measuring
-    val originalPopup = LocalLunarisBarOriginalPopupState.current
+    val originalPopup = LocalAxBarOriginalPopupState.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scope = rememberCoroutineScope()
@@ -167,12 +167,12 @@ private fun LunarisBarChipContent(
     val press by
         animateFloatAsState(
             if (original && (isPressed || tapStretch)) 1f else 0f,
-            lunarisBarOriginalSpring(settings, if (isPressed || tapStretch) 1100f else 500f, 0.78f),
+            axBarOriginalSpring(settings, if (isPressed || tapStretch) 1100f else 500f, 0.78f),
             label = "lunarisbar_original_press",
         )
-    val arrival = remember { LunarisBarOriginalSpring(if (original) 0f else 1f) }
+    val arrival = remember { AxBarOriginalSpring(if (original) 0f else 1f) }
     LaunchedEffect(original, settings.animationSpeed, settings.bounce) {
-        if (original) arrival.animateTo(1f, lunarisBarOriginalSpring(settings, 500f, 0.72f))
+        if (original) arrival.animateTo(1f, axBarOriginalSpring(settings, 500f, 0.72f))
         else arrival.snapTo(1f)
     }
     val isShadeCollapsed by remember(shadeReveal) { derivedStateOf { shadeReveal?.value == 0f } }
@@ -180,9 +180,9 @@ private fun LunarisBarChipContent(
         remember(originalExpansion) {
             derivedStateOf { originalExpansion == null || originalExpansion.value > 0.35f }
         }
-    val alignment = LunarisBarAlignment.fromSetting(settings.alignment)
+    val alignment = AxBarAlignment.fromSetting(settings.alignment)
     val layoutDirection = LocalLayoutDirection.current
-    val colors = LocalLunarisBarColors.current
+    val colors = LocalAxBarColors.current
     val context = LocalContext.current
     val view = LocalView.current
     val screenLocation = remember { IntArray(2) }
@@ -193,7 +193,7 @@ private fun LunarisBarChipContent(
         utility?.id == "lunarisbar_home" ||
             (utility != null && !utility.enabled("mini_enabled", true) && !companion) ||
             (media != null && !settings.enabled("media_mini", true) && !companion)
-    val battery = if (utility?.type == "battery") rememberLunarisBarBattery() else null
+    val battery = if (utility?.type == "battery") rememberAxBarBattery() else null
     val batteryScale =
         (battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).coerceAtLeast(1)
     val batteryLevel =
@@ -228,9 +228,9 @@ private fun LunarisBarChipContent(
     val (widthScale, heightScale) = rememberDynamicIslandSizeScale()
     val scale = settings.miniScale
     val sideCamera =
-        !companion && alignment != LunarisBarAlignment.CENTER && cutoutSpec.cutoutBounds != null
+        !companion && alignment != AxBarAlignment.CENTER && cutoutSpec.cutoutBounds != null
     val gapAtStart =
-        (alignment == LunarisBarAlignment.LEFT) == (layoutDirection == LayoutDirection.Ltr)
+        (alignment == AxBarAlignment.LEFT) == (layoutDirection == LayoutDirection.Ltr)
     val cameraGap = if (companion) 0.dp else cutoutSpec.embeddedGapWidth
     val appear =
         remember(companion) { Animatable(if (companion && !settings.isReducedMotion) 0.3f else 1f) }
@@ -242,7 +242,7 @@ private fun LunarisBarChipContent(
         viewModel.isPopupShown ||
             (original && (popupAttached || originalHidden)) ||
             (!state.alternativeAnimation &&
-                settings.animationStyle == LunarisBarSettings.ANIMATION_STYLE_COLOR_OS &&
+                settings.animationStyle == AxBarSettings.ANIMATION_STYLE_COLOR_OS &&
                 !settings.isReducedMotion &&
                 popupAttached)
     val originalContentActive = !original || (!hideForPopup && !resting)
@@ -287,7 +287,7 @@ private fun LunarisBarChipContent(
     }
     val currentPerform by
         rememberUpdatedState<(String) -> Unit>({ action ->
-            lunarisBarAction(action, context, viewModel, onTap, onPage, onCard)
+            axBarAction(action, context, viewModel, onTap, onPage, onCard)
         })
     fun perform(action: String) {
         if (settings.isHapticsEnabled)
@@ -352,39 +352,39 @@ private fun LunarisBarChipContent(
             !popupAttached &&
             (recording is ScreenRecordPopupModel.Recording ||
                 (event?.kind == SystemEventKind.Charging && event.pulse))
-    val styledFeature = viewModel.popupContent.lunarisBarFeature(viewModel.chipId) != null
+    val styledFeature = viewModel.popupContent.axBarFeature(viewModel.chipId) != null
     val ownLeft = ownMedia || (styledFeature && settings.integer("left_palette", -1, -1, 20) >= 0)
     val ownRight = ownMedia || (styledFeature && settings.integer("right_palette", -1, -1, 20) >= 0)
     val shape =
-        lunarisBarIconShape(
+        axBarIconShape(
             settings.integer(if (ownMedia) "media_mini_left_shape" else "mini_shape", 2, 0, 31)
         )
     val rightShape =
-        lunarisBarIconShape(
+        axBarIconShape(
             settings.integer(if (ownMedia) "media_mini_right_shape" else "right_shape", 2, 0, 31)
         )
     val leftPalette =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
             settings.integer(
                 if (media != null) "media_mini_left_palette" else "left_palette",
                 0,
                 0,
                 20,
             ),
-            lunarisBarPartColors(
+            axBarPartColors(
                 if (media != null) "media_mini_left" else "left",
                 colors.miniSurface to colors.miniContent,
             ),
         )
     val rightPalette =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
             settings.integer(
                 if (media != null) "media_mini_right_palette" else "right_palette",
                 0,
                 0,
                 20,
             ),
-            lunarisBarPartColors(
+            axBarPartColors(
                 if (media != null) "media_mini_right" else "right",
                 colors.miniSurface to colors.miniContent,
             ),
@@ -402,7 +402,7 @@ private fun LunarisBarChipContent(
     @Composable
     fun ChipSurface(modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
         if (original && originalExpansion != null) {
-            LunarisBarOriginalChipSurface(
+            AxBarOriginalChipSurface(
                 progress = originalExpansion,
                 diameter = DynamicIslandCompanionDiameter * heightScale * scale,
                 resting = resting,
@@ -421,10 +421,10 @@ private fun LunarisBarChipContent(
                     ) {
                         if (utility != null) {
                             androidx.compose.material3.Icon(
-                                lunarisBarUtilityGlyph(utility.type),
+                                axBarUtilityGlyph(utility.type),
                                 null,
                                 Modifier.size(18.dp * heightScale * scale)
-                                    .lunarisBarStatusPulse(pulseIcon && !mainContentVisible)
+                                    .axBarStatusPulse(pulseIcon && !mainContentVisible)
                                     .clip(shape),
                                 tint = colors.miniContent,
                             )
@@ -432,7 +432,7 @@ private fun LunarisBarChipContent(
                             Icon(
                                 artwork,
                                 Modifier.size(18.dp * heightScale * scale)
-                                    .lunarisBarStatusPulse(pulseIcon && !mainContentVisible)
+                                    .axBarStatusPulse(pulseIcon && !mainContentVisible)
                                     .clip(shape),
                                 tint =
                                     if (statusIconTint != null) statusIconTint
@@ -450,11 +450,11 @@ private fun LunarisBarChipContent(
                 Box { content() }
             }
         } else {
-            LunarisBarSurface(
+            AxBarSurface(
                 mini = true,
                 resting = resting,
                 shape =
-                    if (companion) CircleShape else LunarisBarSquircle(settings.cornerRadius.dp),
+                    if (companion) CircleShape else AxBarSquircle(settings.cornerRadius.dp),
                 modifier = modifier,
                 content = content,
             )
@@ -560,8 +560,8 @@ private fun LunarisBarChipContent(
                         }
                 )
     ) {
-        LunarisBarChipRow(
-            centerCamera = !companion && !resting && alignment == LunarisBarAlignment.CENTER,
+        AxBarChipRow(
+            centerCamera = !companion && !resting && alignment == AxBarAlignment.CENTER,
             spacing = 5.dp * scale,
             companion = companion,
             modifier =
@@ -622,7 +622,7 @@ private fun LunarisBarChipContent(
             } else {
                 if (utility != null && (companion || utility.type != "battery")) {
                     androidx.compose.material3.Icon(
-                        lunarisBarUtilityGlyph(utility.type),
+                        axBarUtilityGlyph(utility.type),
                         null,
                         modifier = Modifier.size(iconSize).clip(shape),
                         tint = colors.miniContent,
@@ -632,7 +632,7 @@ private fun LunarisBarChipContent(
                         artwork,
                         modifier =
                             Modifier.size(iconSize)
-                                .lunarisBarStatusPulse(pulseIcon && mainContentVisible)
+                                .axBarStatusPulse(pulseIcon && mainContentVisible)
                                 .clip(shape),
                         tint =
                             if (statusIconTint != null) statusIconTint
@@ -650,7 +650,7 @@ private fun LunarisBarChipContent(
                         artwork,
                         modifier =
                             Modifier.size(iconSize)
-                                .lunarisBarStatusPulse(pulseIcon && mainContentVisible)
+                                .axBarStatusPulse(pulseIcon && mainContentVisible)
                                 .graphicsLayer { rotationZ = if (media != null) rotation else 0f }
                                 .clip(shape)
                                 .then(
@@ -675,8 +675,8 @@ private fun LunarisBarChipContent(
                             else if (ownLeft) leftPalette.second else colors.miniContent,
                     )
                 }
-                if (!companion && alignment == LunarisBarAlignment.CENTER) {
-                    Spacer(Modifier.layoutId(LunarisBarCameraGap).width(cameraGap))
+                if (!companion && alignment == AxBarAlignment.CENTER) {
+                    Spacer(Modifier.layoutId(AxBarCameraGap).width(cameraGap))
                 }
                 if (!companion && media != null && settings.enabled("media_mini", true)) {
                     val appIcon = media.appIcon
@@ -729,7 +729,7 @@ private fun LunarisBarChipContent(
                             it,
                             modifier =
                                 Modifier.size(iconSize)
-                                    .lunarisBarStatusPulse(pulseIcon && mainContentVisible)
+                                    .axBarStatusPulse(pulseIcon && mainContentVisible)
                                     .clip(rightShape)
                                     .then(
                                         if (ownRight) Modifier.background(rightPalette.first)
@@ -819,7 +819,7 @@ private fun LunarisBarChipContent(
 }
 
 @Composable
-private fun Modifier.lunarisBarStatusPulse(enabled: Boolean): Modifier {
+private fun Modifier.axBarStatusPulse(enabled: Boolean): Modifier {
     if (!enabled) return this
     val transition = rememberInfiniteTransition(label = "lunarisbar_status_icon")
     val pulseAlpha by

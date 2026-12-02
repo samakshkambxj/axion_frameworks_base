@@ -210,5 +210,5 @@ interface ISystemUiProxy {
 
     oneway void setLauncherWallpaperZoom(int owner, float zoomOut) = 63;
 
-    Rect getLunarisBarTarget(String packageName, int userId, int displayId, int rotation) = 64;
+    Rect getAxBarTarget(String packageName, int userId, int displayId, int rotation) = 64;
 }

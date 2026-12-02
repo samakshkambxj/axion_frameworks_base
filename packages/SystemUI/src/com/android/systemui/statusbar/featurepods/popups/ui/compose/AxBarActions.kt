@@ -37,7 +37,7 @@ import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipModel
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupContentModel
 import com.android.systemui.statusbar.policy.FlashlightController
 
-internal fun lunarisBarLaunch(context: Context, intent: Intent) {
+internal fun axBarLaunch(context: Context, intent: Intent) {
     runCatching {
             Dependency.get(ActivityStarter::class.java)
                 .postStartActivityDismissingKeyguard(
@@ -45,10 +45,10 @@ internal fun lunarisBarLaunch(context: Context, intent: Intent) {
                     0,
                 )
         }
-        .onFailure { Log.w("LunarisBar", "Unable to open activity", it) }
+        .onFailure { Log.w("AxBar", "Unable to open activity", it) }
 }
 
-internal fun lunarisBarAction(
+internal fun axBarAction(
     action: String,
     context: Context,
     model: PopupChipModel.Shown? = null,
@@ -141,17 +141,17 @@ internal fun lunarisBarAction(
                             300L,
                         )
                 }
-                "settings" -> lunarisBarLaunch(context, Intent(Settings.ACTION_SETTINGS))
+                "settings" -> axBarLaunch(context, Intent(Settings.ACTION_SETTINGS))
                 "brightness_settings" ->
-                    lunarisBarLaunch(context, Intent(Settings.ACTION_DISPLAY_SETTINGS))
-                "volume_settings" -> lunarisBarLaunch(context, Intent(Settings.Panel.ACTION_VOLUME))
+                    axBarLaunch(context, Intent(Settings.ACTION_DISPLAY_SETTINGS))
+                "volume_settings" -> axBarLaunch(context, Intent(Settings.Panel.ACTION_VOLUME))
                 "bluetooth_settings" ->
-                    lunarisBarLaunch(context, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                "wifi_settings" -> lunarisBarLaunch(context, Intent(Settings.ACTION_WIFI_SETTINGS))
+                    axBarLaunch(context, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                "wifi_settings" -> axBarLaunch(context, Intent(Settings.ACTION_WIFI_SETTINGS))
                 "internet_settings" ->
-                    lunarisBarLaunch(context, Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+                    axBarLaunch(context, Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
                 "location_settings" ->
-                    lunarisBarLaunch(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    axBarLaunch(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                 "mute" ->
                     context
                         .getSystemService(AudioManager::class.java)
@@ -182,7 +182,7 @@ internal fun lunarisBarAction(
                             val component =
                                 ComponentName.unflattenFromString(action.removePrefix("app:"))
                             if (component != null)
-                                lunarisBarLaunch(
+                                axBarLaunch(
                                     context,
                                     Intent(Intent.ACTION_MAIN)
                                         .addCategory(Intent.CATEGORY_LAUNCHER)
@@ -190,7 +190,7 @@ internal fun lunarisBarAction(
                                 )
                         }
                         action.startsWith("contact:") ->
-                            lunarisBarLaunch(
+                            axBarLaunch(
                                 context,
                                 Intent(
                                     Intent.ACTION_DIAL,
@@ -200,7 +200,7 @@ internal fun lunarisBarAction(
                         action.startsWith("url:") -> {
                             val uri = Uri.parse(action.removePrefix("url:"))
                             if (uri.scheme == "https" || uri.scheme == "http")
-                                lunarisBarLaunch(context, Intent(Intent.ACTION_VIEW, uri))
+                                axBarLaunch(context, Intent(Intent.ACTION_VIEW, uri))
                         }
                         action.startsWith("intent:") -> {
                             val intent =
@@ -211,12 +211,12 @@ internal fun lunarisBarAction(
                             intent.selector = null
                             intent.clipData = null
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            lunarisBarLaunch(context, intent)
+                            axBarLaunch(context, intent)
                         }
                         action.startsWith("system:") ->
-                            lunarisBarLaunch(context, Intent(action.removePrefix("system:")))
+                            axBarLaunch(context, Intent(action.removePrefix("system:")))
                     }
             }
         }
-        .onFailure { Log.w("LunarisBar", "Unable to perform action", it) }
+        .onFailure { Log.w("AxBar", "Unable to perform action", it) }
 }

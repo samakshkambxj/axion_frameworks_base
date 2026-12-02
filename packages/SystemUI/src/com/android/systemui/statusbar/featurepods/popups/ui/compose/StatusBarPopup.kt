@@ -85,8 +85,8 @@ fun StatusBarPopup(
     onHidden: () -> Unit = {},
     chipIsCompanion: Boolean = false,
 ) {
-    LunarisBarContentTheme(viewModel.popupContent, viewModel.chipId) {
-        LunarisBarPopupWindow(
+    AxBarContentTheme(viewModel.popupContent, viewModel.chipId) {
+        AxBarPopupWindow(
             viewModel,
             isVisible,
             chipBoundsInScreen,
@@ -100,7 +100,7 @@ fun StatusBarPopup(
 }
 
 @Composable
-private fun LunarisBarPopupWindow(
+private fun AxBarPopupWindow(
     viewModel: PopupChipModel.Shown,
     isVisible: Boolean,
     chipBoundsInScreen: Rect?,
@@ -111,7 +111,7 @@ private fun LunarisBarPopupWindow(
     chipIsCompanion: Boolean,
 ) {
     val density = LocalDensity.current
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val notification = viewModel.popupContent.isNotificationPopup
     var notificationReplyExpanded by remember(viewModel.chipId) { mutableStateOf(false) }
     val currentNotification by rememberUpdatedState(notification)
@@ -189,7 +189,7 @@ private fun LunarisBarPopupWindow(
             currentHidePopup()
             currentDismissNotification?.invoke()
         }
-        LunarisBarPopupMotion(
+        AxBarPopupMotion(
             isVisible = isVisible,
             chipBoundsInScreen = chipBoundsInScreen,
             topInsetPx = topInsetPx,
@@ -205,7 +205,7 @@ private fun LunarisBarPopupWindow(
                 (viewModel.popupContent as? PopupContentModel.SystemEvent)?.kind ==
                     SystemEventKind.Unlock,
             useRedesignedMediaBackground =
-                LocalLunarisBarState.current.alternativeMedia &&
+                LocalAxBarState.current.alternativeMedia &&
                     (viewModel.popupContent as? PopupContentModel.Media)?.useRedesignedMedia ==
                         true,
             secondaryContent = {
@@ -224,7 +224,7 @@ private fun LunarisBarPopupWindow(
             var pageAccumulator by remember(viewModel.chipId) { mutableFloatStateOf(0f) }
             var followJob by
                 remember(viewModel.chipId) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-            val dismissLabel = stringResource(R.string.lunaris_bar_swipe_dismiss)
+            val dismissLabel = stringResource(R.string.ax_bar_swipe_dismiss)
             val pageThresholdPx = with(density) { 56.dp.toPx() }
             val maxFollowPx = with(density) { 40.dp.toPx() }
             val currentOnPage by rememberUpdatedState(onPage)
@@ -371,36 +371,36 @@ private fun IslandPopupContent(
 ) {
     when (val popupContent = viewModel.popupContent) {
         is PopupContentModel.Utility ->
-            LunarisBarUtilityCard(popupContent.card, viewModel.hidePopup)
+            AxBarUtilityCard(popupContent.card, viewModel.hidePopup)
         is PopupContentModel.Media -> {
             val model = popupContent.model
             val seekBarStyle = popupContent.seekBarStyle
-            if (!LocalLunarisBarState.current.alternativeMedia) {
-                LunarisBarMediaPopup(model = model, seekBarStyle = seekBarStyle)
+            if (!LocalAxBarState.current.alternativeMedia) {
+                AxBarMediaPopup(model = model, seekBarStyle = seekBarStyle)
             } else if (popupContent.useRedesignedMedia) {
                 RedesignedMediaPopup(model = model, seekBarStyle = seekBarStyle)
             } else {
                 MediaControlPopup(model = model, seekBarStyle = seekBarStyle)
             }
         }
-        is PopupContentModel.ScreenRecord -> LunarisBarScreenRecordPopup(model = popupContent.model)
-        is PopupContentModel.LiveScore -> LunarisBarLiveScorePopup(model = popupContent.model)
+        is PopupContentModel.ScreenRecord -> AxBarScreenRecordPopup(model = popupContent.model)
+        is PopupContentModel.LiveScore -> AxBarLiveScorePopup(model = popupContent.model)
         is PopupContentModel.Flashlight -> {
-            if (LocalLunarisBarState.current.alternativeFlashlight) {
+            if (LocalAxBarState.current.alternativeFlashlight) {
                 FlashlightPopup(
                     model = popupContent.model,
                     hapticsViewModelFactory = popupContent.hapticsViewModelFactory,
                     modifier =
-                        if (LocalLunarisBarState.current.settings.isFullWidth)
+                        if (LocalAxBarState.current.settings.isFullWidth)
                             Modifier.fillMaxWidth()
                         else Modifier,
                 )
             } else {
-                LunarisBarFlashlightPopup(model = popupContent.model)
+                AxBarFlashlightPopup(model = popupContent.model)
             }
         }
-        is PopupContentModel.Stopwatch -> LunarisBarStopwatchPopup(model = popupContent.model)
-        is PopupContentModel.Alarm -> LunarisBarAlarmPopup(model = popupContent.model)
+        is PopupContentModel.Stopwatch -> AxBarStopwatchPopup(model = popupContent.model)
+        is PopupContentModel.Alarm -> AxBarAlarmPopup(model = popupContent.model)
         is PopupContentModel.SystemEvent ->
             SystemEventPopup(
                 model = popupContent,
@@ -410,6 +410,6 @@ private fun IslandPopupContent(
                     viewModel.dismissNotification?.invoke()
                 },
             )
-        PopupContentModel.None -> LunarisBarPrivacyPopup(viewModel)
+        PopupContentModel.None -> AxBarPrivacyPopup(viewModel)
     }
 }

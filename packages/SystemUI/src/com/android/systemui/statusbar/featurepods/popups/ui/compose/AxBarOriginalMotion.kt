@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipId
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipModel
 import kotlin.math.abs
@@ -53,15 +53,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-internal val LunarisBarState.useOriginalMotion: Boolean
+internal val AxBarState.useOriginalMotion: Boolean
     get() =
         !alternativeAnimation &&
             settings.animationStyle == 0 &&
             !settings.isReducedMotion &&
             ValueAnimator.areAnimatorsEnabled()
 
-internal fun lunarisBarOriginalSpring(
-    settings: LunarisBarSettings,
+internal fun axBarOriginalSpring(
+    settings: AxBarSettings,
     stiffness: Float = 430f,
     damping: Float = 0.76f,
     threshold: Float = 0.001f,
@@ -77,7 +77,7 @@ internal fun lunarisBarOriginalSpring(
         visibilityThreshold = threshold,
     )
 
-internal class LunarisBarOriginalSpring(initialValue: Float) {
+internal class AxBarOriginalSpring(initialValue: Float) {
     private val animation = Animatable(initialValue)
     private var retainedVelocity = 0f
     val value: Float
@@ -98,7 +98,7 @@ internal class LunarisBarOriginalSpring(initialValue: Float) {
     }
 }
 
-internal class LunarisBarOriginalPopupState {
+internal class AxBarOriginalPopupState {
     var launchChipId: PopupChipId? = null
     var launchScaleX = 1f
     var launchScaleY = 1f
@@ -113,12 +113,12 @@ internal class LunarisBarOriginalPopupState {
         if (chipId == id && !visible && width != null && height != null) {
             maxOf(
                 returnProgress,
-                lunarisBarOriginalReturnFraction(width!!.value, height!!.value, handoffFraction),
+                axBarOriginalReturnFraction(width!!.value, height!!.value, handoffFraction),
             )
         } else 0f
 }
 
-internal fun lunarisBarOriginalReturnFraction(
+internal fun axBarOriginalReturnFraction(
     width: Float,
     height: Float,
     threshold: Float,
@@ -127,11 +127,11 @@ internal fun lunarisBarOriginalReturnFraction(
     return fraction * fraction * (3f - 2f * fraction)
 }
 
-internal val LocalLunarisBarOriginalPopupState = compositionLocalOf {
-    LunarisBarOriginalPopupState()
+internal val LocalAxBarOriginalPopupState = compositionLocalOf {
+    AxBarOriginalPopupState()
 }
 
-internal class LunarisBarOriginalShape(private val radius: Dp, private val roundness: Float) :
+internal class AxBarOriginalShape(private val radius: Dp, private val roundness: Float) :
     Shape {
     override fun createOutline(
         size: Size,
@@ -160,7 +160,7 @@ internal class LunarisBarOriginalShape(private val radius: Dp, private val round
 }
 
 @Composable
-internal fun LunarisBarOriginalChipSurface(
+internal fun AxBarOriginalChipSurface(
     progress: State<Float>,
     diameter: Dp,
     resting: Boolean,
@@ -169,14 +169,14 @@ internal fun LunarisBarOriginalChipSurface(
     compactContent: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val fraction = progress.value
     val blend = fraction.coerceIn(0f, 1f)
     val radius = diameter / 2f + (settings.cornerRadius.dp - diameter / 2f) * blend
-    val surfaceShape = remember(radius, blend) { LunarisBarOriginalShape(radius, 1f - blend) }
+    val surfaceShape = remember(radius, blend) { AxBarOriginalShape(radius, 1f - blend) }
     var mainSize by remember { mutableStateOf(IntSize.Zero) }
-    val mainWidth = remember { LunarisBarOriginalSpring(0f) }
-    val mainHeight = remember { LunarisBarOriginalSpring(0f) }
+    val mainWidth = remember { AxBarOriginalSpring(0f) }
+    val mainHeight = remember { AxBarOriginalSpring(0f) }
     LaunchedEffect(mainSize, settings.animationSpeed, settings.bounce) {
         if (mainSize.width <= 0 || mainSize.height <= 0) return@LaunchedEffect
         coroutineScope {
@@ -185,7 +185,7 @@ internal fun LunarisBarOriginalChipSurface(
                 else
                     mainWidth.animateTo(
                         mainSize.width.toFloat(),
-                        lunarisBarOriginalSpring(settings, threshold = 0.5f),
+                        axBarOriginalSpring(settings, threshold = 0.5f),
                     )
             }
             launch {
@@ -193,7 +193,7 @@ internal fun LunarisBarOriginalChipSurface(
                 else
                     mainHeight.animateTo(
                         mainSize.height.toFloat(),
-                        lunarisBarOriginalSpring(settings, threshold = 0.5f),
+                        axBarOriginalSpring(settings, threshold = 0.5f),
                     )
             }
         }
@@ -201,7 +201,7 @@ internal fun LunarisBarOriginalChipSurface(
     Layout(
         modifier = modifier,
         content = {
-            LunarisBarSurface(
+            AxBarSurface(
                 mini = true,
                 resting = resting,
                 shape = surfaceShape,
@@ -290,13 +290,13 @@ internal fun LunarisBarOriginalChipSurface(
 }
 
 private class OriginalChipMotion(main: Boolean, side: Float) {
-    val expansion = LunarisBarOriginalSpring(if (main) 1f else 0f)
-    val slot = LunarisBarOriginalSpring(if (main) 0f else side)
-    val visibility = LunarisBarOriginalSpring(0f)
+    val expansion = AxBarOriginalSpring(if (main) 1f else 0f)
+    val slot = AxBarOriginalSpring(if (main) 0f else side)
+    val visibility = AxBarOriginalSpring(0f)
 }
 
 @Composable
-internal fun LunarisBarOriginalChips(
+internal fun AxBarOriginalChips(
     chips: List<PopupChipModel.Shown>,
     selectedChip: PopupChipModel.Shown,
     companionChip: PopupChipModel.Shown?,
@@ -307,7 +307,7 @@ internal fun LunarisBarOriginalChips(
     onGesture: (Float, Float) -> Unit,
     content: @Composable (PopupChipModel.Shown, State<Float>, Boolean, (IntSize) -> Unit) -> Unit,
 ) {
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     val scope = rememberCoroutineScope()
     var retained by remember { mutableStateOf<List<PopupChipModel.Shown>>(emptyList()) }
     val desired = listOfNotNull(selectedChip, companionChip)
@@ -317,22 +317,22 @@ internal fun LunarisBarOriginalChips(
     val sizes = remember { mutableStateMapOf<PopupChipId, IntSize>() }
     val side = if (companionOnRight) 1f else -1f
     var releaseVelocity by remember { mutableFloatStateOf(0f) }
-    val width = remember { LunarisBarOriginalSpring(0f) }
+    val width = remember { AxBarOriginalSpring(0f) }
     val targetWidth = (sizes[selectedChip.chipId]?.width ?: 0).toFloat()
     LaunchedEffect(targetWidth, settings) {
         if (targetWidth <= 0f) return@LaunchedEffect
         if (width.value == 0f) width.snapTo(targetWidth)
-        else width.animateTo(targetWidth, lunarisBarOriginalSpring(settings, threshold = 0.5f))
+        else width.animateTo(targetWidth, axBarOriginalSpring(settings, threshold = 0.5f))
     }
     val reserve by
         animateFloatAsState(
             if (companionChip != null) 1f else 0f,
-            lunarisBarOriginalSpring(settings),
+            axBarOriginalSpring(settings),
             label = "lunarisbar_companion_space",
         )
     val motions = remember { mutableMapOf<PopupChipId, OriginalChipMotion>() }
     LaunchedEffect(desired.map { it.chipId }) { retained = rendered }
-    val follow = remember { LunarisBarOriginalSpring(0f) }
+    val follow = remember { AxBarOriginalSpring(0f) }
     var dragging by remember { mutableStateOf(false) }
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragOriginX by remember { mutableFloatStateOf(0f) }
@@ -375,7 +375,7 @@ internal fun LunarisBarOriginalChips(
                                 currentGesture(x, y)
                                 follow.animateTo(
                                     0f,
-                                    lunarisBarOriginalSpring(settings, 520f, threshold = 0.5f),
+                                    axBarOriginalSpring(settings, 520f, threshold = 0.5f),
                                     (releaseVelocity * 0.5f).coerceIn(-700f, 700f),
                                 )
                                 releaseVelocity = 0f
@@ -389,7 +389,7 @@ internal fun LunarisBarOriginalChips(
                                 dragging = false
                                 follow.animateTo(
                                     0f,
-                                    lunarisBarOriginalSpring(settings, 520f, threshold = 0.5f),
+                                    axBarOriginalSpring(settings, 520f, threshold = 0.5f),
                                 )
                             }
                     },
@@ -411,7 +411,7 @@ internal fun LunarisBarOriginalChips(
                             launch {
                                 motion.expansion.animateTo(
                                     if (main) 1f else 0f,
-                                    lunarisBarOriginalSpring(settings, 440f, 0.78f),
+                                    axBarOriginalSpring(settings, 440f, 0.78f),
                                     when {
                                         main && motion.expansion.value < 1f -> impulse
                                         !main && motion.expansion.value > 0f -> -impulse
@@ -423,14 +423,14 @@ internal fun LunarisBarOriginalChips(
                                 val target = if (main) 0f else if (peek) side else -side
                                 motion.slot.animateTo(
                                     target,
-                                    lunarisBarOriginalSpring(settings, 380f, 0.82f),
+                                    axBarOriginalSpring(settings, 380f, 0.82f),
                                     sign(target - motion.slot.value) * impulse,
                                 )
                             }
                             launch {
                                 motion.visibility.animateTo(
                                     if (main || peek) 1f else 0f,
-                                    lunarisBarOriginalSpring(settings, 600f, 1f),
+                                    axBarOriginalSpring(settings, 600f, 1f),
                                 )
                             }
                         }

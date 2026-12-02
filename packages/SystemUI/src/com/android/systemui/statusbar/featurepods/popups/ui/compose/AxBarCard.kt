@@ -55,7 +55,7 @@ import com.android.systemui.common.shared.model.Icon as IconModel
 import com.android.systemui.common.ui.compose.Icon as StatusBarIcon
 
 @Composable
-internal fun LunarisBarCard(
+internal fun AxBarCard(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
@@ -73,7 +73,7 @@ internal fun LunarisBarCard(
 }
 
 @Composable
-internal fun LunarisBarCardHeader(
+internal fun AxBarCardHeader(
     title: String,
     subtitle: String? = null,
     icon: IconModel? = null,
@@ -82,8 +82,8 @@ internal fun LunarisBarCardHeader(
     compact: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp),
@@ -91,7 +91,7 @@ internal fun LunarisBarCardHeader(
     ) {
         Box(
             Modifier.size(if (compact) 40.dp else 48.dp)
-                .clip(lunarisBarIconShape(settings.integer("card_icon_shape", 2, 0, 31)))
+                .clip(axBarIconShape(settings.integer("card_icon_shape", 2, 0, 31)))
                 .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -138,12 +138,12 @@ internal fun LunarisBarCardHeader(
 }
 
 @Composable
-internal fun LunarisBarCardValue(value: String, modifier: Modifier = Modifier) {
-    val colors = LocalLunarisBarColors.current
+internal fun AxBarCardValue(value: String, modifier: Modifier = Modifier) {
+    val colors = LocalAxBarColors.current
     Text(
         value,
         modifier.fillMaxWidth()
-            .clip(LunarisBarSquircle(24.dp))
+            .clip(AxBarSquircle(24.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
@@ -152,7 +152,7 @@ internal fun LunarisBarCardValue(value: String, modifier: Modifier = Modifier) {
     )
 }
 
-internal fun lunarisBarUtilityGlyph(type: String): ImageVector = when (type) {
+internal fun axBarUtilityGlyph(type: String): ImageVector = when (type) {
     "clock" -> Icons.Default.Schedule
     "timer" -> Icons.Default.Timer
     "battery" -> Icons.Default.BatteryFull

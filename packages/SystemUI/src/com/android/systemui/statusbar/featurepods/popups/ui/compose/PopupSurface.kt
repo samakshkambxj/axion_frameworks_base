@@ -134,7 +134,7 @@ internal class PopupBlurHost(context: Context) : View(context) {
                         when (outline) {
                             is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
                             is Outline.Generic ->
-                                if (currentShape is LunarisBarSquircle)
+                                if (currentShape is AxBarSquircle)
                                     minOf(
                                         with(shapeDensity) { currentShape.radius.toPx() },
                                         width / 2f,
@@ -217,15 +217,15 @@ fun PopupSurface(
     content: @Composable () -> Unit,
 ) {
     val animatedContent: @Composable () -> Unit = {
-        if (animateContentAsUnit && LocalLunarisBarState.current.alternativeAnimation) {
+        if (animateContentAsUnit && LocalAxBarState.current.alternativeAnimation) {
             Box(Modifier.islandPopupRow(0), propagateMinConstraints = true) { content() }
         } else content()
     }
     if (LocalIslandPopupContentOnly.current) {
-        CompositionLocalProvider(LocalContentColor provides LocalLunarisBarColors.current.content) {
+        CompositionLocalProvider(LocalContentColor provides LocalAxBarColors.current.content) {
             Box(modifier, propagateMinConstraints = true) { animatedContent() }
         }
     } else {
-        LunarisBarSurface(modifier = modifier) { animatedContent() }
+        AxBarSurface(modifier = modifier) { animatedContent() }
     }
 }

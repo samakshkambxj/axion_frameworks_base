@@ -31,7 +31,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 @Composable
-internal fun LunarisBarPopupTouchRegion(enabled: Boolean, bounds: Rect, secondaryBounds: Rect) {
+internal fun AxBarPopupTouchRegion(enabled: Boolean, bounds: Rect, secondaryBounds: Rect) {
     if (!enabled) return
 
     val view = LocalView.current
@@ -45,7 +45,7 @@ internal fun LunarisBarPopupTouchRegion(enabled: Boolean, bounds: Rect, secondar
                 view.getLocationInWindow(location)
                 info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
                 info.touchableRegion.set(
-                    lunarisBarPopupTouchRegion(
+                    axBarPopupTouchRegion(
                         currentBounds,
                         currentSecondaryBounds,
                         IntOffset(location[0], location[1]),
@@ -61,7 +61,7 @@ internal fun LunarisBarPopupTouchRegion(enabled: Boolean, bounds: Rect, secondar
     SideEffect { view.requestLayout() }
 }
 
-internal fun lunarisBarPopupTouchRegion(
+internal fun axBarPopupTouchRegion(
     bounds: Rect,
     secondaryBounds: Rect,
     windowOffset: IntOffset,

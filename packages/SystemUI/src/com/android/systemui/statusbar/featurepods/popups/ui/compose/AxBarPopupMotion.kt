@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 import com.android.systemui.statusbar.featurepods.popups.ui.model.PopupChipId
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -62,16 +62,16 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 private class OriginalPopupGeometry(origin: Rect, radius: Float, roundness: Float) {
-    val width = LunarisBarOriginalSpring(origin.width)
-    val height = LunarisBarOriginalSpring(origin.height)
-    val centerX = LunarisBarOriginalSpring(origin.center.x)
-    val top = LunarisBarOriginalSpring(origin.top)
-    val radius = LunarisBarOriginalSpring(radius)
-    val roundness = LunarisBarOriginalSpring(roundness)
+    val width = AxBarOriginalSpring(origin.width)
+    val height = AxBarOriginalSpring(origin.height)
+    val centerX = AxBarOriginalSpring(origin.center.x)
+    val top = AxBarOriginalSpring(origin.top)
+    val radius = AxBarOriginalSpring(radius)
+    val roundness = AxBarOriginalSpring(roundness)
 }
 
 @Composable
-internal fun LunarisBarPopupMotion(
+internal fun AxBarPopupMotion(
     isVisible: Boolean,
     chipBoundsInScreen: Rect?,
     topInsetPx: Int,
@@ -88,7 +88,7 @@ internal fun LunarisBarPopupMotion(
     secondaryContent: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val state = LocalLunarisBarState.current
+    val state = LocalAxBarState.current
     val notification = notificationChipId != null
     val swipe =
         rememberNotificationPopupSwipe(
@@ -115,9 +115,9 @@ internal fun LunarisBarPopupMotion(
     }
     val settings = state.settings
     val original = state.useOriginalMotion
-    val originalPopup = LocalLunarisBarOriginalPopupState.current
+    val originalPopup = LocalAxBarOriginalPopupState.current
     if (
-        settings.animationStyle == LunarisBarSettings.ANIMATION_STYLE_COLOR_OS &&
+        settings.animationStyle == AxBarSettings.ANIMATION_STYLE_COLOR_OS &&
             !settings.isReducedMotion
     ) {
         ColorOsPopupMotion(
@@ -163,7 +163,7 @@ internal fun LunarisBarPopupMotion(
             else maxOf(origin.bottom + gap, topInsetPx.toFloat()))
             .coerceIn(0f, (rootSize.height - margin).coerceAtLeast(0).toFloat())
     val targetLeft =
-        lunarisBarPopupLeft(
+        axBarPopupLeft(
             origin.center.x,
             contentSize.width.toFloat(),
             rootSize.width.toFloat(),
@@ -240,14 +240,14 @@ internal fun LunarisBarPopupMotion(
                         }
                     }
             val widthSpec =
-                lunarisBarOriginalSpring(
+                axBarOriginalSpring(
                     settings,
                     if (fastEnter) 900f else if (isVisible) 400f else 530f,
                     if (fastEnter) 1f else if (isVisible) 0.78f else 0.86f,
                     0.3f,
                 )
             val heightSpec =
-                lunarisBarOriginalSpring(
+                axBarOriginalSpring(
                     settings,
                     if (fastEnter) 900f else if (isVisible) 340f else 480f,
                     if (fastEnter) 1f else if (isVisible) 0.82f else 0.88f,
@@ -269,19 +269,19 @@ internal fun LunarisBarPopupMotion(
                 launch {
                     geometry.centerX.animateTo(
                         if (isVisible) destination.center.x else origin.center.x,
-                        lunarisBarOriginalSpring(settings, 460f, 1f, 0.3f),
+                        axBarOriginalSpring(settings, 460f, 1f, 0.3f),
                     )
                 }
                 launch {
                     geometry.top.animateTo(
                         if (isVisible) destination.top else origin.top,
-                        lunarisBarOriginalSpring(settings, 420f, 1f, 0.3f),
+                        axBarOriginalSpring(settings, 420f, 1f, 0.3f),
                     )
                 }
                 launch {
                     geometry.radius.animateTo(
                         if (isVisible) targetRadius else originRadius,
-                        lunarisBarOriginalSpring(settings, 430f, 1f, 0.1f),
+                        axBarOriginalSpring(settings, 430f, 1f, 0.1f),
                     )
                 }
                 launch {
@@ -289,7 +289,7 @@ internal fun LunarisBarPopupMotion(
                         if (isVisible) {
                             if (settings.expandedShape == 2) 0f else 1f
                         } else originRoundness,
-                        lunarisBarOriginalSpring(settings, 430f, 1f),
+                        axBarOriginalSpring(settings, 430f, 1f),
                     )
                 }
                 launch {
@@ -420,7 +420,7 @@ internal fun LunarisBarPopupMotion(
                 else
                     maxOf(
                         previousReturn,
-                        lunarisBarOriginalReturnFraction(
+                        axBarOriginalReturnFraction(
                             originalWidth.value,
                             originalHeight.value,
                             handoffFraction,
@@ -454,7 +454,7 @@ internal fun LunarisBarPopupMotion(
                 1f -
                     maxOf(
                         originalPopup.returnProgress,
-                        lunarisBarOriginalReturnFraction(
+                        axBarOriginalReturnFraction(
                             widthExpansion,
                             heightExpansion,
                             handoffFraction,
@@ -483,7 +483,7 @@ internal fun LunarisBarPopupMotion(
                 (targetLeft + contentSize.width / 2f - origin.center.x) *
                     widthFraction.coerceIn(0f, 1f)
     val x =
-        lunarisBarPopupLeft(centerX, w, rootSize.width.toFloat(), 0f) +
+        axBarPopupLeft(centerX, w, rootSize.width.toFloat(), 0f) +
             followOffset.x * widthExpansion.coerceIn(0f, 1f)
     val baseY =
         (if (original && originalGeometry != null) originalGeometry!!.top.value
@@ -499,7 +499,7 @@ internal fun LunarisBarPopupMotion(
     val currentFrame by rememberUpdatedState(frame)
     var secondaryBounds by remember { mutableStateOf(Rect.Zero) }
     val currentSecondary by rememberUpdatedState(secondaryBounds)
-    LunarisBarPopupTouchRegion(
+    AxBarPopupTouchRegion(
         enabled = allowOutsideInteraction,
         bounds = if (isVisible && ready) frame else Rect.Zero,
         secondaryBounds = if (isVisible) secondaryBounds else Rect.Zero,
@@ -512,8 +512,8 @@ internal fun LunarisBarPopupMotion(
         }
     val shape =
         if (original)
-            LunarisBarOriginalShape(radius, originalGeometry?.roundness?.value ?: originRoundness)
-        else if (settings.expandedShape == 2) LunarisBarSquircle(radius)
+            AxBarOriginalShape(radius, originalGeometry?.roundness?.value ?: originRoundness)
+        else if (settings.expandedShape == 2) AxBarSquircle(radius)
         else androidx.compose.foundation.shape.RoundedCornerShape(radius)
     Layout(
         modifier =
@@ -545,7 +545,7 @@ internal fun LunarisBarPopupMotion(
                 }
                 .notificationPopupSwipe(swipe, isVisible, frame),
         content = {
-            LunarisBarSurface(
+            AxBarSurface(
                 shape = shape,
                 blurAlpha = if (notification) surfaceAlpha else 1f,
                 background =
@@ -597,7 +597,7 @@ internal fun LunarisBarPopupMotion(
                 Constraints.fixed(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1))
             )
         val secondaryLeft =
-            lunarisBarPopupLeft(
+            axBarPopupLeft(
                 if (original) x + w / 2f else targetLeft + card.width / 2f,
                 secondary.width.toFloat(),
                 constraints.maxWidth.toFloat(),
@@ -643,7 +643,7 @@ internal fun LunarisBarPopupMotion(
                 } else {
                     scaleX = w / card.width.coerceAtLeast(1)
                     scaleY = h / card.height.coerceAtLeast(1)
-                    this.shape = lunarisBarScaledShape(shape, w, h)
+                    this.shape = axBarScaledShape(shape, w, h)
                 }
                 clip = true
             }

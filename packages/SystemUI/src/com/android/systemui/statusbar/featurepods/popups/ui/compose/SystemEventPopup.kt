@@ -106,17 +106,17 @@ fun SystemEventPopup(
         CallPopup(model, modifier, onDismissNotification)
         return
     }
-    val colors = LocalLunarisBarColors.current
-    val settings = LocalLunarisBarState.current.settings
+    val colors = LocalAxBarColors.current
+    val settings = LocalAxBarState.current.settings
     val message =
         model.kind == SystemEventKind.Notification || model.kind == SystemEventKind.Ongoing
-    val messageShape = LunarisBarSquircle(24.dp)
+    val messageShape = AxBarSquircle(24.dp)
     val messageBackground = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
     val bluetooth = model.kind == SystemEventKind.Bluetooth
     val compact = model.kind == SystemEventKind.Unlock
     val showBattery = !bluetooth || settings.enabled("feature_bluetooth_show_battery", true)
-    LunarisBarCard(modifier, compact = compact) {
-        LunarisBarCardHeader(
+    AxBarCard(modifier, compact = compact) {
+        AxBarCardHeader(
             title = model.title,
             subtitle = model.text.takeUnless { message },
             icon = model.icon.takeUnless { bluetooth && model.image != null },
@@ -125,7 +125,7 @@ fun SystemEventPopup(
             compact = compact,
         )
         // Unlock feedback only needs the header, with no empty action row below it.
-        if (compact) return@LunarisBarCard
+        if (compact) return@AxBarCard
         if (bluetooth) {
             val artwork = (model.image as? IconModel.Loaded)?.drawable
             if (artwork != null) {
@@ -136,7 +136,7 @@ fun SystemEventPopup(
                     modifier =
                         Modifier.fillMaxWidth()
                             .height(128.dp)
-                            .clip(LunarisBarSquircle(24.dp))
+                            .clip(AxBarSquircle(24.dp))
                             .background(
                                 MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
                             )
@@ -164,16 +164,16 @@ fun SystemEventPopup(
             }
         }
         if (bluetooth && showBattery && model.bluetoothBatteries.isNotEmpty()) {
-            LunarisBarBluetoothBatteries(model.bluetoothBatteries)
+            AxBarBluetoothBatteries(model.bluetoothBatteries)
         }
-        if (showBattery) model.prominentText?.let { LunarisBarCardValue(it) }
-        if (model.kind == SystemEventKind.Timer) LunarisBarCardValue(rememberTimerText(model))
+        if (showBattery) model.prominentText?.let { AxBarCardValue(it) }
+        if (model.kind == SystemEventKind.Timer) AxBarCardValue(rememberTimerText(model))
         val progress = rememberTimerProgress(model) ?: model.progress
         if (model.indeterminate || (progress != null && showBattery)) {
-            LunarisBarEventProgress(progress, model.indeterminate)
+            AxBarEventProgress(progress, model.indeterminate)
         }
         if (model.kind == SystemEventKind.Charging && model.chargingDetails.isNotEmpty()) {
-            LunarisBarChargingDetails(model.chargingDetails)
+            AxBarChargingDetails(model.chargingDetails)
         }
         val reply = model.reply?.takeIf { it.isAvailable() }
         var replyExpanded by remember { mutableStateOf(false) }
@@ -200,7 +200,7 @@ fun SystemEventPopup(
             }
         }
         if (replyExpanded && reply != null) {
-            val replyLabel = stringResource(R.string.lunaris_bar_reply)
+            val replyLabel = stringResource(R.string.ax_bar_reply)
             val textStyle = MaterialTheme.typography.bodyMedium
             val canSend = replyText.isNotBlank()
             Row(
@@ -256,7 +256,7 @@ fun SystemEventPopup(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.Send,
-                        contentDescription = stringResource(R.string.lunaris_bar_send_reply),
+                        contentDescription = stringResource(R.string.ax_bar_send_reply),
                         modifier = Modifier.size(20.dp),
                         tint = if (canSend) colors.accent else colors.content.copy(alpha = 0.38f),
                     )
@@ -295,19 +295,19 @@ fun SystemEventPopup(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun LunarisBarEventProgress(progress: Float?, indeterminate: Boolean = false) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+internal fun AxBarEventProgress(progress: Float?, indeterminate: Boolean = false) {
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     val foreground =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
                 settings.integer("progress_palette", 5, 0, 20),
-                lunarisBarPartColors("progress", colors.accent to colors.content),
+                axBarPartColors("progress", colors.accent to colors.content),
             )
             .first
     val track =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
                 settings.integer("track_palette", 2, 0, 20),
-                lunarisBarPartColors("track", colors.accent.copy(alpha = 0.16f) to colors.content),
+                axBarPartColors("track", colors.accent.copy(alpha = 0.16f) to colors.content),
             )
             .first
     if (settings.isReducedMotion) {
@@ -343,19 +343,19 @@ internal fun LunarisBarEventProgress(progress: Float?, indeterminate: Boolean = 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LunarisBarBluetoothBatteries(batteries: List<BluetoothBatteryModel>) {
-    val colors = LocalLunarisBarColors.current
-    val settings = LocalLunarisBarState.current.settings
+private fun AxBarBluetoothBatteries(batteries: List<BluetoothBatteryModel>) {
+    val colors = LocalAxBarColors.current
+    val settings = LocalAxBarState.current.settings
     val progress =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
                 settings.integer("progress_palette", 5, 0, 20),
-                lunarisBarPartColors("progress", colors.accent to colors.content),
+                axBarPartColors("progress", colors.accent to colors.content),
             )
             .first
     val track =
-        rememberLunarisBarPalette(
+        rememberAxBarPalette(
                 settings.integer("track_palette", 2, 0, 20),
-                lunarisBarPartColors("track", colors.accent.copy(alpha = 0.16f) to colors.content),
+                axBarPartColors("track", colors.accent.copy(alpha = 0.16f) to colors.content),
             )
             .first
     FlowRow(
@@ -367,7 +367,7 @@ private fun LunarisBarBluetoothBatteries(batteries: List<BluetoothBatteryModel>)
         batteries.forEach { battery ->
             Column(
                 Modifier.weight(1f)
-                    .clip(LunarisBarSquircle(24.dp))
+                    .clip(AxBarSquircle(24.dp))
                     .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
                     .semantics(mergeDescendants = true) {}
                     .padding(12.dp),
@@ -406,7 +406,7 @@ private fun LunarisBarBluetoothBatteries(batteries: List<BluetoothBatteryModel>)
                     if (battery.isCharging) {
                         Icon(
                             Icons.Filled.Bolt,
-                            contentDescription = stringResource(R.string.lunaris_bar_charging),
+                            contentDescription = stringResource(R.string.ax_bar_charging),
                             tint = colors.accent,
                             modifier = Modifier.size(16.dp),
                         )
@@ -430,8 +430,8 @@ private fun LunarisBarBluetoothBatteries(batteries: List<BluetoothBatteryModel>)
 }
 
 @Composable
-private fun LunarisBarChargingDetails(details: List<ChargingDetailModel>) {
-    val colors = LocalLunarisBarColors.current
+private fun AxBarChargingDetails(details: List<ChargingDetailModel>) {
+    val colors = LocalAxBarColors.current
     val columns = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         details.chunked(columns).forEach { row ->
@@ -439,7 +439,7 @@ private fun LunarisBarChargingDetails(details: List<ChargingDetailModel>) {
                 row.forEach { detail ->
                     Column(
                         Modifier.weight(1f)
-                            .clip(LunarisBarSquircle(24.dp))
+                            .clip(AxBarSquircle(24.dp))
                             .background(
                                 MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
                             )

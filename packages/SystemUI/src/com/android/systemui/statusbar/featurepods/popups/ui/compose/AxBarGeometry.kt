@@ -1,12 +1,12 @@
 package com.android.systemui.statusbar.featurepods.popups.ui.compose
 
-internal enum class LunarisBarAlignment {
+internal enum class AxBarAlignment {
     CENTER,
     LEFT,
     RIGHT;
 
     companion object {
-        fun fromSetting(value: Int): LunarisBarAlignment =
+        fun fromSetting(value: Int): AxBarAlignment =
             when (value) {
                 1 -> LEFT
                 2 -> RIGHT
@@ -15,22 +15,22 @@ internal enum class LunarisBarAlignment {
     }
 }
 
-internal fun lunarisBarCutoutMatches(
-    alignment: LunarisBarAlignment,
+internal fun axBarCutoutMatches(
+    alignment: AxBarAlignment,
     centerX: Float,
     windowWidth: Float,
 ): Boolean {
     if (windowWidth <= 0f) return false
     val fraction = centerX / windowWidth
     return when (alignment) {
-        LunarisBarAlignment.LEFT -> fraction < 0.35f
-        LunarisBarAlignment.RIGHT -> fraction > 0.65f
-        LunarisBarAlignment.CENTER -> fraction in 0.35f..0.65f
+        AxBarAlignment.LEFT -> fraction < 0.35f
+        AxBarAlignment.RIGHT -> fraction > 0.65f
+        AxBarAlignment.CENTER -> fraction in 0.35f..0.65f
     }
 }
 
-internal fun lunarisBarChipLeft(
-    alignment: LunarisBarAlignment,
+internal fun axBarChipLeft(
+    alignment: AxBarAlignment,
     windowWidth: Float,
     chipWidth: Float,
     cameraCenterX: Float?,
@@ -41,12 +41,12 @@ internal fun lunarisBarChipLeft(
 ): Float {
     val left =
         when (alignment) {
-            LunarisBarAlignment.LEFT ->
+            AxBarAlignment.LEFT ->
                 cameraCenterX?.let { it - cameraGap / 2f - padding } ?: margin
-            LunarisBarAlignment.RIGHT ->
+            AxBarAlignment.RIGHT ->
                 (cameraCenterX?.let { it + cameraGap / 2f + padding } ?: (windowWidth - margin)) -
                     chipWidth
-            LunarisBarAlignment.CENTER -> (cameraCenterX ?: (windowWidth / 2f)) - chipWidth / 2f
+            AxBarAlignment.CENTER -> (cameraCenterX ?: (windowWidth / 2f)) - chipWidth / 2f
         }
     return (left + offsetX).coerceIn(
         margin,
@@ -54,7 +54,7 @@ internal fun lunarisBarChipLeft(
     )
 }
 
-internal fun lunarisBarPopupLeft(
+internal fun axBarPopupLeft(
     centerX: Float,
     contentWidth: Float,
     windowWidth: Float,

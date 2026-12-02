@@ -24,9 +24,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.os.UserHandle
-import com.android.internal.util.lunaris.LunarisBarSettings
+import com.android.internal.util.axbar.AxBarSettings
 
-class LunarisBarWidgetPickerActivity : Activity() {
+class AxBarWidgetPickerActivity : Activity() {
     private lateinit var host: AppWidgetHost
     private lateinit var manager: AppWidgetManager
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -37,7 +37,7 @@ class LunarisBarWidgetPickerActivity : Activity() {
         super.onCreate(state)
         targetUser = state?.getInt("user") ?: ActivityManager.getCurrentUser()
         val userContext = createContextAsUser(UserHandle.of(targetUser), 0)
-        host = AppWidgetHost(userContext, LunarisBarSettings.WIDGET_HOST_ID)
+        host = AppWidgetHost(userContext, AxBarSettings.WIDGET_HOST_ID)
         manager = AppWidgetManager.getInstance(userContext)
         widgetId =
             state?.getInt("widget", AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -56,8 +56,8 @@ class LunarisBarWidgetPickerActivity : Activity() {
         val info = manager.installedProviders.firstOrNull { it.provider == provider }
         if (
             info == null ||
-                LunarisBarSettings.read(contentResolver, targetUser).cards.size >=
-                    LunarisBarSettings.MAX_CARDS
+                AxBarSettings.read(contentResolver, targetUser).cards.size >=
+                    AxBarSettings.MAX_CARDS
         ) {
             finish()
             return
@@ -99,13 +99,13 @@ class LunarisBarWidgetPickerActivity : Activity() {
                     finish()
                     return
                 }
-        val settings = LunarisBarSettings.read(contentResolver, targetUser)
-        if (settings.cards.size >= LunarisBarSettings.MAX_CARDS) {
+        val settings = AxBarSettings.read(contentResolver, targetUser)
+        if (settings.cards.size >= AxBarSettings.MAX_CARDS) {
             finish()
             return
         }
         val card =
-            LunarisBarSettings.Card.create("widget", info.loadLabel(packageManager))
+            AxBarSettings.Card.create("widget", info.loadLabel(packageManager))
                 .with("widget_id", widgetId)
                 .with("provider", info.provider.flattenToString())
                 .with("height", info.minHeight.coerceIn(64, 480))

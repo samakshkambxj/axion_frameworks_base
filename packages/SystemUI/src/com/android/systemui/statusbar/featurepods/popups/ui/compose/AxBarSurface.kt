@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
 
-internal class LunarisBarSquircle(val radius: Dp) : Shape {
+internal class AxBarSquircle(val radius: Dp) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
@@ -66,16 +66,16 @@ internal class LunarisBarSquircle(val radius: Dp) : Shape {
     }
 }
 
-internal fun lunarisBarExpandedShape(
-    settings: com.android.internal.util.lunaris.LunarisBarSettings
+internal fun axBarExpandedShape(
+    settings: com.android.internal.util.axbar.AxBarSettings
 ): Shape =
     when (settings.expandedShape) {
         0 -> RoundedCornerShape(48.dp)
         1 -> RoundedCornerShape(settings.cornerRadius.dp)
-        else -> LunarisBarSquircle(settings.cornerRadius.dp)
+        else -> AxBarSquircle(settings.cornerRadius.dp)
     }
 
-internal fun lunarisBarScaledShape(shape: Shape, width: Float, height: Float): Shape =
+internal fun axBarScaledShape(shape: Shape, width: Float, height: Float): Shape =
     object : Shape {
         override fun createOutline(
             size: Size,
@@ -104,18 +104,18 @@ internal fun lunarisBarScaledShape(shape: Shape, width: Float, height: Float): S
     }
 
 @Composable
-internal fun LunarisBarSurface(
+internal fun AxBarSurface(
     modifier: Modifier = Modifier,
     mini: Boolean = false,
     resting: Boolean = false,
-    shape: Shape = lunarisBarExpandedShape(LocalLunarisBarState.current.settings),
+    shape: Shape = axBarExpandedShape(LocalAxBarState.current.settings),
     background: (@Composable BoxScope.() -> Unit)? = null,
     blurAlpha: Float = 1f,
     restingProgress: Float? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     val surfaceColor =
         if (resting) colors.miniSurface.copy(alpha = settings.collapsedOpacity)
         else if (mini) colors.miniSurface else colors.surface

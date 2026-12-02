@@ -561,10 +561,10 @@ public class LauncherProxyService implements CallbackController<LauncherProxyLis
         }
 
         @Override
-        public Rect getLunarisBarTarget(String packageName, int userId, int displayId, int rotation) {
-            return verifyCallerAndClearCallingIdentity("getLunarisBarTarget", () ->
+        public Rect getAxBarTarget(String packageName, int userId, int displayId, int rotation) {
+            return verifyCallerAndClearCallingIdentity("getAxBarTarget", () ->
                     com.android.systemui.statusbar.featurepods.popups.data.repository
-                            .LunarisBarTransitionState.getTarget(
+                            .AxBarTransitionState.getTarget(
                                     packageName, userId, displayId, rotation));
         }
 

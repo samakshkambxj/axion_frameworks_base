@@ -46,9 +46,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.systemui.statusbar.featurepods.media.shared.model.MediaControlChipModel
-import com.android.systemui.statusbar.featurepods.popups.ui.compose.LocalLunarisBarColors
-import com.android.systemui.statusbar.featurepods.popups.ui.compose.LocalLunarisBarState
-import com.android.systemui.statusbar.featurepods.popups.ui.compose.LunarisBarSurface
+import com.android.systemui.statusbar.featurepods.popups.ui.compose.LocalAxBarColors
+import com.android.systemui.statusbar.featurepods.popups.ui.compose.LocalAxBarState
+import com.android.systemui.statusbar.featurepods.popups.ui.compose.AxBarSurface
 import kotlinx.coroutines.delay
 
 data class LyricLine(val timestampMs: Long, val text: String)
@@ -67,7 +67,7 @@ fun LyricsCard(
             if (syncedLyrics.isNullOrBlank()) emptyList() else parseLrc(syncedLyrics)
         }
 
-    val settings = LocalLunarisBarState.current.settings
+    val settings = LocalAxBarState.current.settings
     var positionMs by
         remember(model.packageName, model.songName) { mutableLongStateOf(model.positionMs) }
     LaunchedEffect(
@@ -89,8 +89,8 @@ fun LyricsCard(
             delay(200)
         } while (true)
     }
-    val colors = LocalLunarisBarColors.current
-    LunarisBarSurface(modifier = modifier.widthIn(max = 480.dp).fillMaxWidth().height(200.dp)) {
+    val colors = LocalAxBarColors.current
+    AxBarSurface(modifier = modifier.widthIn(max = 480.dp).fillMaxWidth().height(200.dp)) {
         if (lyricLines.isNotEmpty()) {
             val activeIndex by
                 remember(lyricLines, positionMs) {

@@ -53,10 +53,10 @@ import com.android.systemui.statusbar.featurepods.screenrecord.shared.model.Scre
 import com.android.systemui.statusbar.featurepods.stopwatch.shared.model.StopwatchPopupModel
 
 @Composable
-internal fun LunarisBarAlarmPopup(model: AlarmPopupModel) {
-    LunarisBarCard {
-        LunarisBarCardHeader(model.title, model.dayText, glyph = Icons.Default.Alarm)
-        LunarisBarCardValue(model.fullTimeText)
+internal fun AxBarAlarmPopup(model: AlarmPopupModel) {
+    AxBarCard {
+        AxBarCardHeader(model.title, model.dayText, glyph = Icons.Default.Alarm)
+        AxBarCardValue(model.fullTimeText)
         PopupActionChips(
             buildList {
                 addAll(model.actions)
@@ -69,16 +69,16 @@ internal fun LunarisBarAlarmPopup(model: AlarmPopupModel) {
                     )
                 }
             },
-            LocalLunarisBarColors.current.accent,
+            LocalAxBarColors.current.accent,
         )
     }
 }
 
 @Composable
-internal fun LunarisBarStopwatchPopup(model: StopwatchPopupModel) {
-    LunarisBarCard {
-        LunarisBarCardHeader(model.title, model.subtitle, model.icon, Icons.Default.Timer)
-        LunarisBarCardValue(rememberStopwatchText(model))
+internal fun AxBarStopwatchPopup(model: StopwatchPopupModel) {
+    AxBarCard {
+        AxBarCardHeader(model.title, model.subtitle, model.icon, Icons.Default.Timer)
+        AxBarCardValue(rememberStopwatchText(model))
         PopupActionChips(
             buildList {
                 addAll(model.actions)
@@ -91,15 +91,15 @@ internal fun LunarisBarStopwatchPopup(model: StopwatchPopupModel) {
                     )
                 }
             },
-            LocalLunarisBarColors.current.accent,
+            LocalAxBarColors.current.accent,
         )
     }
 }
 
 @Composable
-internal fun LunarisBarScreenRecordPopup(model: ScreenRecordPopupModel) {
-    LunarisBarCard {
-        LunarisBarCardHeader(
+internal fun AxBarScreenRecordPopup(model: ScreenRecordPopupModel) {
+    AxBarCard {
+        AxBarCardHeader(
             stringResource(R.string.screenrecord_ongoing_screen_only),
             when (model) {
                 is ScreenRecordPopupModel.Starting ->
@@ -114,9 +114,9 @@ internal fun LunarisBarScreenRecordPopup(model: ScreenRecordPopupModel) {
         )
         when (model) {
             is ScreenRecordPopupModel.Starting ->
-                LunarisBarCardValue(model.secondsUntilStarted.toString())
+                AxBarCardValue(model.secondsUntilStarted.toString())
             is ScreenRecordPopupModel.Recording -> {
-                LunarisBarCardValue(rememberElapsedDurationText(model.startElapsedRealtimeMs))
+                AxBarCardValue(rememberElapsedDurationText(model.startElapsedRealtimeMs))
                 PopupActionChips(
                     listOf(
                         PopupActionModel(
@@ -125,7 +125,7 @@ internal fun LunarisBarScreenRecordPopup(model: ScreenRecordPopupModel) {
                             emphasized = true,
                         )
                     ),
-                    LocalLunarisBarColors.current.accent,
+                    LocalAxBarColors.current.accent,
                 )
             }
         }
@@ -133,32 +133,32 @@ internal fun LunarisBarScreenRecordPopup(model: ScreenRecordPopupModel) {
 }
 
 @Composable
-internal fun LunarisBarLiveScorePopup(model: LiveScoreChipModel) {
-    LunarisBarCard {
-        LunarisBarCardHeader(
+internal fun AxBarLiveScorePopup(model: LiveScoreChipModel) {
+    AxBarCard {
+        AxBarCardHeader(
             model.title ?: model.appName,
             model.subtitle,
             model.icon,
             Icons.Default.SportsScore,
             model.appName,
         )
-        LunarisBarCardValue(model.score)
+        AxBarCardValue(model.score)
         model.onOpen?.let {
             PopupActionChips(
                 listOf(PopupActionModel(stringResource(R.string.dynamic_island_event_open), it)),
-                LocalLunarisBarColors.current.accent,
+                LocalAxBarColors.current.accent,
             )
         }
     }
 }
 
 @Composable
-internal fun LunarisBarFlashlightPopup(model: FlashlightPopupModel) {
-    val settings = LocalLunarisBarState.current.settings
-    val colors = LocalLunarisBarColors.current
+internal fun AxBarFlashlightPopup(model: FlashlightPopupModel) {
+    val settings = LocalAxBarState.current.settings
+    val colors = LocalAxBarColors.current
     val view = LocalView.current
-    LunarisBarCard {
-        LunarisBarCardHeader(
+    AxBarCard {
+        AxBarCardHeader(
             stringResource(R.string.quick_settings_flashlight_label),
             stringResource(R.string.dynamic_island_flashlight_enabled),
             glyph = Icons.Default.FlashlightOn,
@@ -171,7 +171,7 @@ internal fun LunarisBarFlashlightPopup(model: FlashlightPopupModel) {
             val latest by rememberUpdatedState(model)
             LaunchedEffect(level, dragging) { if (!dragging) value = level.coerceIn(1, max) }
             DisposableEffect(max) { onDispose { if (dragging) latest.setLevel(value) } }
-            LunarisBarCardValue("${value * 100 / max}%")
+            AxBarCardValue("${value * 100 / max}%")
             Slider(
                 value = value.toFloat(),
                 valueRange = 1f..max.toFloat(),
@@ -192,18 +192,18 @@ internal fun LunarisBarFlashlightPopup(model: FlashlightPopupModel) {
                     SliderDefaults.colors(
                         thumbColor = colors.accent,
                         activeTrackColor =
-                            rememberLunarisBarPalette(
+                            rememberAxBarPalette(
                                     settings.integer("progress_palette", 5, 0, 20),
-                                    lunarisBarPartColors(
+                                    axBarPartColors(
                                         "progress",
                                         colors.accent to colors.content,
                                     ),
                                 )
                                 .first,
                         inactiveTrackColor =
-                            rememberLunarisBarPalette(
+                            rememberAxBarPalette(
                                     settings.integer("track_palette", 2, 0, 20),
-                                    lunarisBarPartColors("track", colors.surface to colors.content),
+                                    axBarPartColors("track", colors.surface to colors.content),
                                 )
                                 .first,
                     ),
@@ -223,15 +223,15 @@ internal fun LunarisBarFlashlightPopup(model: FlashlightPopupModel) {
 }
 
 @Composable
-internal fun LunarisBarPrivacyPopup(model: PopupChipModel.Shown) {
+internal fun AxBarPrivacyPopup(model: PopupChipModel.Shown) {
     val context = LocalContext.current
     val sharing = model.chipId == PopupChipId.ShareScreenPrivacyIndicator
-    LunarisBarCard {
-        LunarisBarCardHeader(
+    AxBarCard {
+        AxBarCardHeader(
             model.contentDescription
                 ?: stringResource(
-                    if (sharing) R.string.lunaris_bar_screen_sharing
-                    else R.string.lunaris_bar_privacy
+                    if (sharing) R.string.ax_bar_screen_sharing
+                    else R.string.ax_bar_privacy
                 ),
             icon = model.icons.firstOrNull()?.icon,
             glyph = if (sharing) Icons.Default.ScreenShare else Icons.Default.PrivacyTip,
@@ -241,20 +241,20 @@ internal fun LunarisBarPrivacyPopup(model: PopupChipModel.Shown) {
                 PopupActionModel(
                     stringResource(
                         if (sharing) R.string.screen_share_privacy_indicator_stop_sharing
-                        else R.string.lunaris_bar_privacy_settings
+                        else R.string.ax_bar_privacy_settings
                     ),
                     {
                         if (sharing) {
                             context
                                 .getSystemService(MediaProjectionManager::class.java)
                                 ?.stopActiveProjection(StopReason.STOP_PRIVACY_CHIP)
-                        } else lunarisBarLaunch(context, Intent(Settings.ACTION_PRIVACY_SETTINGS))
+                        } else axBarLaunch(context, Intent(Settings.ACTION_PRIVACY_SETTINGS))
                         model.hidePopup()
                     },
                     emphasized = true,
                 )
             ),
-            LocalLunarisBarColors.current.accent,
+            LocalAxBarColors.current.accent,
         )
     }
 }

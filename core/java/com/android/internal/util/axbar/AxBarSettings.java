@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.internal.util.lunaris;
+package com.android.internal.util.axbar;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -34,8 +34,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-public final class LunarisBarSettings {
-    public static final String KEY = "status_bar_lunaris_bar";
+public final class AxBarSettings {
+    public static final String KEY = "status_bar_ax_bar";
     public static final String ALTERNATIVE_ANIMATION =
             "status_bar_dynamic_island_alternative_animation";
     public static final String ALTERNATIVE_MEDIA =
@@ -46,7 +46,7 @@ public final class LunarisBarSettings {
     public static final int MAX_CARDS = 24;
     public static final int WIDGET_HOST_ID = 0x4c424152;
     public static final String WIDGET_PICKER_ACTION =
-            "com.android.systemui.action.LUNARIS_BAR_WIDGET_PICKER";
+            "com.android.systemui.action.AX_BAR_WIDGET_PICKER";
     private static final int MAX_CONFIG_LENGTH = 131072;
     public static final String[] PROFILE_KEYS = {
             "mini_alignment", "mini_scale_alignment", "mini_scale", "offset_x", "offset_y",
@@ -55,30 +55,30 @@ public final class LunarisBarSettings {
     };
     private final JSONObject values;
 
-    public LunarisBarSettings() {
+    public AxBarSettings() {
         values = new JSONObject();
     }
 
-    private LunarisBarSettings(JSONObject values) {
+    private AxBarSettings(JSONObject values) {
         this.values = values;
     }
 
-    public static LunarisBarSettings parse(String json) {
+    public static AxBarSettings parse(String json) {
         if (json == null || json.length() > MAX_CONFIG_LENGTH) {
-            return new LunarisBarSettings();
+            return new AxBarSettings();
         }
         try {
-            return new LunarisBarSettings(new JSONObject(json));
+            return new AxBarSettings(new JSONObject(json));
         } catch (JSONException e) {
-            return new LunarisBarSettings();
+            return new AxBarSettings();
         }
     }
 
-    public static LunarisBarSettings read(ContentResolver resolver, int userId) {
+    public static AxBarSettings read(ContentResolver resolver, int userId) {
         return parse(Settings.System.getStringForUser(resolver, KEY, userId));
     }
 
-    public static LunarisBarSettings read(ContentResolver resolver) {
+    public static AxBarSettings read(ContentResolver resolver) {
         return read(resolver, UserHandle.USER_CURRENT);
     }
 
@@ -109,7 +109,7 @@ public final class LunarisBarSettings {
         for (Map.Entry<String, Integer> entry : systemDefaults().entrySet()) {
             success &= Settings.System.putIntForUser(resolver, entry.getKey(), entry.getValue(), userId);
         }
-        success &= new LunarisBarSettings().write(resolver, userId);
+        success &= new AxBarSettings().write(resolver, userId);
         return success;
     }
 
@@ -133,11 +133,11 @@ public final class LunarisBarSettings {
         return value.length() <= 8192 ? value : fallback;
     }
 
-    public LunarisBarSettings with(String key, Object value) {
+    public AxBarSettings with(String key, Object value) {
         try {
             JSONObject copy = new JSONObject(values.toString());
             copy.put(key, value);
-            return new LunarisBarSettings(copy);
+            return new AxBarSettings(copy);
         } catch (JSONException e) {
             return this;
         }
@@ -162,17 +162,17 @@ public final class LunarisBarSettings {
         return false;
     }
 
-    public LunarisBarSettings forScreen(int width, int height) {
+    public AxBarSettings forScreen(int width, int height) {
         JSONObject profile = values.optJSONObject("profile_" + width + "x" + height);
         if (profile == null) return this;
-        LunarisBarSettings result = this;
+        AxBarSettings result = this;
         for (String key : PROFILE_KEYS) {
             if (profile.has(key)) result = result.with(key, profile.opt(key));
         }
         return result;
     }
 
-    public LunarisBarSettings withScreenProfile(int width, int height, boolean enabled) {
+    public AxBarSettings withScreenProfile(int width, int height, boolean enabled) {
         JSONObject profile = new JSONObject();
         if (enabled) {
             try {
@@ -186,7 +186,7 @@ public final class LunarisBarSettings {
         return with("profile_" + width + "x" + height, enabled ? profile : null);
     }
 
-    public LunarisBarSettings withScreenValue(int width, int height, String key, Object value) {
+    public AxBarSettings withScreenValue(int width, int height, String key, Object value) {
         String profileKey = "profile_" + width + "x" + height;
         JSONObject profile = values.optJSONObject(profileKey);
         if (profile == null || !isProfileKey(key)) return with(key, value);
@@ -268,7 +268,7 @@ public final class LunarisBarSettings {
         return Collections.unmodifiableList(cards);
     }
 
-    public LunarisBarSettings withCards(List<Card> cards) {
+    public AxBarSettings withCards(List<Card> cards) {
         JSONArray array = new JSONArray();
         Set<String> ids = new HashSet<>();
         for (Card card : cards) {
@@ -283,7 +283,7 @@ public final class LunarisBarSettings {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof LunarisBarSettings
+        return other instanceof AxBarSettings
                 && toString().equals(other.toString());
     }
 
