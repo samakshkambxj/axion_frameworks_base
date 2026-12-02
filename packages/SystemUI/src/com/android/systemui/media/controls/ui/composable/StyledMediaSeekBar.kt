@@ -65,9 +65,7 @@ fun StyledMediaSeekBar(
                         MediaSeekBarStyle.GLOWING -> GlowingSeekBar(context)
                         MediaSeekBarStyle.WAVEFORM ->
                             WaveformSeekBar(context).apply {
-                                followsMediaColors = false
-                                setWaveformColor(Color.WHITE)
-                                setThumbColor(Color.WHITE)
+                                setMediaColor(Color.WHITE)
                                 setPadding(0, 0, 0, 0)
                             }
                         MediaSeekBarStyle.DEFAULT ->
@@ -122,7 +120,7 @@ fun StyledMediaSeekBar(
                     when (bar) {
                         is GlowingSeekBar -> bar.setBarColor(color)
                         is GradientWaveSeekBar -> bar.setTrackColor(color)
-                        is WaveformSeekBar -> { bar.setWaveformColor(color); bar.setThumbColor(color) }
+                        is WaveformSeekBar -> bar.setMediaColor(color)
                         else -> {
                             bar.progressTintList = ColorStateList.valueOf(color)
                             bar.thumbTintList = ColorStateList.valueOf(color)

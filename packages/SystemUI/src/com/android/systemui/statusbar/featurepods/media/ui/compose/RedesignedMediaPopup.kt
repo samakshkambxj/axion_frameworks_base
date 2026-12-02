@@ -127,8 +127,7 @@ fun RedesignedMediaPopup(
                     }
 
                     is WaveformSeekBar -> {
-                        bar.setWaveformColor(accent)
-                        bar.setThumbColor(accent)
+                        bar.setMediaColor(accent)
                         if (playing && !bar.isPlaying) bar.startWaveAnimation()
                         else if (!playing && bar.isPlaying) bar.stopWaveAnimation()
                     }
@@ -179,10 +178,7 @@ private fun createSeekBar(context: Context, style: MediaSeekBarStyle): SeekBar =
     when (style) {
         MediaSeekBarStyle.GRADIENT_WAVE -> GradientWaveSeekBar(context)
         MediaSeekBarStyle.GLOWING -> GlowingSeekBar(context)
-        MediaSeekBarStyle.WAVEFORM ->
-            WaveformSeekBar(context).apply {
-                followsMediaColors = false
-            }
+        MediaSeekBarStyle.WAVEFORM -> WaveformSeekBar(context)
         MediaSeekBarStyle.DEFAULT ->
             SeekBar(context, null, 0, R.style.MediaPlayer_ProgressBar).apply {
                 (progressDrawable as? SquigglyProgress)?.apply {
