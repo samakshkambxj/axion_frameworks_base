@@ -182,7 +182,6 @@ constructor(
                 val extras = sbn.notification?.extras ?: return
 
                 if (sbn.isOngoing) {
-                    activeNotifications.remove(sbn.key)
                     seenNotificationKeys.remove(sbn.key)
                     seenMessagingTimestamps.remove(sbn.key)
                     _notificationEvents.value = _notificationEvents.value.filter {

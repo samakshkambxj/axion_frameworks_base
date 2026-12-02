@@ -121,7 +121,6 @@ fun RedesignedMediaPopup(
                     }
                     is GlowingSeekBar -> {
                         bar.setBarColor(accent)
-                        bar.setArtwork(artwork)
                         bar.isScrubbing = scrubbing
                         bar.setPlaybackState(playing)
                     }

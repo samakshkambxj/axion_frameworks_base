@@ -47,14 +47,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.android.axion.blur.AxBlurBackgroundRenderer
+import com.android.axion.blur.BlurEngine
 import com.android.axion.blur.LocalAxBlurEnabled
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.observeDynamicIslandPopupColorMode
 import com.android.systemui.statusbar.featurepods.popups.shared.DynamicIslandFeatureSettings.readDynamicIslandPopupColorMode
 import kotlin.math.roundToInt
 
 internal class PopupBlurHost(context: Context) : View(context) {
-    private val blur = AxBlurBackgroundRenderer(this)
+    private val blur = BlurEngine(this)
     private val bounds = RectF()
     private val fallbackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var shape: Shape? = null
@@ -62,7 +62,6 @@ internal class PopupBlurHost(context: Context) : View(context) {
     private var shapeLayoutDirection = LayoutDirection.Ltr
     private var clipPath: AndroidPath? = null
     private var cornerRadiusPx = 0f
-    private var overlayColor = 0
     private var blurAlpha = 255
 
     fun updateAppearance(
@@ -84,10 +83,10 @@ internal class PopupBlurHost(context: Context) : View(context) {
             shapeLayoutDirection = layoutDirection
             clipPath = null
         }
-        this.overlayColor = overlayColor
         this.blurAlpha = blurAlpha
         fallbackPaint.color = fallbackColor
-        blur.setSurfaceAlpha(blurAlpha)
+        blur.setOverlayColor(overlayColor)
+        blur.setAlpha(blurAlpha)
         blur.setEnabled(enabled)
         invalidate()
     }
@@ -101,12 +100,11 @@ internal class PopupBlurHost(context: Context) : View(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        blur.onAttachedToWindow()
         (parent as? ViewGroup)?.layoutTransition = null
     }
 
     override fun onDetachedFromWindow() {
-        blur.onDetachedFromWindow()
+        blur.dispose()
         super.onDetachedFromWindow()
     }
 
@@ -154,7 +152,7 @@ internal class PopupBlurHost(context: Context) : View(context) {
                         .asAndroidPath()
                         .also { clipPath = it }
                 }
-        if (!blur.draw(canvas, bounds, path, cornerRadiusPx, overlayColor, blurAlpha)) {
+        if (!blur.draw(canvas, bounds, path, cornerRadiusPx, blurAlpha)) {
             canvas.drawPath(path, fallbackPaint)
         }
     }

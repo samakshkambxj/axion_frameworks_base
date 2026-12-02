@@ -83,6 +83,12 @@ class SquigglyProgress : Drawable() {
             linePaint.strokeWidth = value
         }
 
+    var drawRemainingLine: Boolean = true
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
     // Enables a transition region where the amplitude
     // of the wave is reduced linearly across it.
     var transitionEnabled = true
@@ -199,14 +205,14 @@ class SquigglyProgress : Drawable() {
         canvas.drawPath(path, wavePaint)
         canvas.restore()
 
-        if (transitionEnabled) {
+        if (drawRemainingLine && transitionEnabled) {
             // If there's a smooth transition, we draw the rest of the
             // path in a different color (using different clip params)
             canvas.save()
             canvas.clipRect(totalProgressPx, -1f * clipTop, totalWidth, clipTop)
             canvas.drawPath(path, linePaint)
             canvas.restore()
-        } else {
+        } else if (drawRemainingLine) {
             // No transition, just draw a flat line to the end of the region.
             // The discontinuity is hidden by the progress bar thumb shape.
             canvas.drawLine(totalProgressPx, 0f, totalWidth, 0f, linePaint)
