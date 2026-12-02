@@ -6796,6 +6796,12 @@ public final class Settings {
         public static final String MEDIA_WAVEFORM_SEEKBAR = "media_waveform_seekbar";
 
         /**
+         * Whether blur is enabled for Quick Settings and the notification shade.
+         * @hide
+         */
+        public static final String QS_BLUR_ENABLED = "qs_blur_enabled";
+
+        /**
          * Keys we no longer back up under the current schema, but want to continue to
          * process when restoring historical backup datasets.
          *
@@ -12483,12 +12489,6 @@ public final class Settings {
          */
         @Readable(maxTargetSdk = VERSION_CODES.TIRAMISU)
         public static final String QS_TILES = "sysui_qs_tiles";
-
-        /**
-         * Whether blur is enabled for Quick Settings and the notification shade.
-         * @hide
-         */
-        public static final String QS_BLUR_ENABLED = "qs_blur_enabled";
 
         /**
          * Whether this user has enabled Quick controls.
