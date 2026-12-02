@@ -89,12 +89,12 @@ import com.android.systemui.axion.volume.domain.model.AxionRingerMode
 import com.android.systemui.axion.volume.domain.model.AxionVolumeDialogState
 import com.android.systemui.axion.volume.domain.model.AxionVolumeStreamModel
 import com.android.systemui.axion.volume.ui.composable.SliderIconSize
-import com.android.systemui.axion.volume.ui.composable.VolumeButtonsSize
+import com.android.systemui.axion.volume.ui.composable.CollapsedPanelWidth
 import com.android.systemui.axion.volume.ui.viewmodel.AxionVolumeDialogViewModel
 import com.android.systemui.axion.volume.ui.viewmodel.VisibilityState
 import com.android.systemui.res.R
 
-internal val MotoPanelWidth = VolumeButtonsSize
+internal val MotoPanelWidth = CollapsedPanelWidth
 private const val MotoAnimationDuration = 200
 
 @Composable
