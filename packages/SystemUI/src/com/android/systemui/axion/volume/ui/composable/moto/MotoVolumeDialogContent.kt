@@ -157,9 +157,9 @@ fun MotoVolumeDialogContent(
         contentAlignment = Alignment.Center,
     ) {
         if (displayedExpanded) {
-            MotoExpandedPanel(viewModel, uiState.dialogState, voiceCallStream)
+            MotoExpandedPanel(viewModel, uiState.dialogState, voiceCallStream, visibility.value)
         } else {
-            MotoCollapsedPanel(viewModel, uiState.dialogState)
+            MotoCollapsedPanel(viewModel, uiState.dialogState, visibility.value)
         }
     }
 }
@@ -168,6 +168,7 @@ fun MotoVolumeDialogContent(
 private fun MotoCollapsedPanel(
     viewModel: AxionVolumeDialogViewModel,
     state: AxionVolumeDialogState,
+    visibility: Float,
 ) {
     val activeApp = state.appVolumes.find { it.packageName == state.activeAppPackageName }
     val activeStream = state.volumeStreams.find { it.streamType == state.activeStream }
@@ -189,6 +190,8 @@ private fun MotoCollapsedPanel(
             shape = RoundedCornerShape(MotoPanelWidth / 2),
             cornerRadius = MotoPanelWidth / 2,
             surfaceColor = AxBlurSurfaceDefaults.surfaceColor(),
+            enabled = visibility > 0f,
+            alpha = visibility,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -238,6 +241,8 @@ private fun MotoCollapsedPanel(
                 shape = CircleShape,
                 cornerRadius = MotoPanelWidth / 2,
                 surfaceColor = AxBlurSurfaceDefaults.surfaceColor(),
+                enabled = visibility > 0f,
+                alpha = visibility,
             ) {
                 IconButton(
                     onClick = {
@@ -303,6 +308,7 @@ private fun MotoExpandedPanel(
     viewModel: AxionVolumeDialogViewModel,
     state: AxionVolumeDialogState,
     voiceCallStream: AxionVolumeStreamModel?,
+    visibility: Float,
 ) {
     val streams = motoSystemVolumeStreams(state, voiceCallStream)
     val appVolumes = state.appVolumes.filter { it.isActive }
@@ -323,6 +329,8 @@ private fun MotoExpandedPanel(
         shape = RoundedCornerShape(cornerRadius),
         cornerRadius = cornerRadius,
         surfaceColor = AxBlurSurfaceDefaults.surfaceColor(),
+        enabled = visibility > 0f,
+        alpha = visibility,
     ) {
         Column(
             Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
