@@ -1492,7 +1492,9 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces {
     protected QS createDefaultQSFragment() {
         Class<? extends QS> klass;
         if (QSComposeFragment.isEnabled()) {
-            klass = AxQsFragmentCompose.class;
+            boolean useModularQs = Settings.Secure.getInt(
+                    mContext.getContentResolver(), "ax_qs_panel_style", 0) == 0;
+            klass = useModularQs ? AxQsFragmentCompose.class : QSFragmentCompose.class;
         } else {
             klass = QSFragmentLegacy.class;
         }

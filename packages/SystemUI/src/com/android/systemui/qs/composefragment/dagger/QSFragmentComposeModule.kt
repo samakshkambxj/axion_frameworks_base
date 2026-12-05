@@ -38,7 +38,7 @@ interface QSFragmentComposeModule {
         @SysUISingleton
         @Named(QS_USING_MEDIA_PLAYER)
         fun providesUsingMedia(@ShadeDisplayAware context: Context): Boolean {
-            return AxQsMediaPolicy.useStockQsMediaHost &&
+            return AxQsMediaPolicy.useStockQsMediaHost(context) &&
                 QSComposeFragment.isEnabled &&
                 Utils.useQsMediaPlayer(context)
         }

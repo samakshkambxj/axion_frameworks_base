@@ -961,7 +961,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             mMaxExpansionHeight = mQs.getDesiredHeight();
             mNotificationStackScrollLayoutController.setMaxTopPadding(
                     getMaxExpansionHeight());
-            if (AxQsMediaPolicy.useStockQsMediaHost) {
+            if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
                 mMediaHierarchyManager.onQsHeightUpdated();
             }
         }
@@ -1079,7 +1079,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
     void setShadeExpansion(float expandedHeight, float expandedFraction) {
         mShadeExpandedHeight = expandedHeight;
         mShadeExpandedFraction = expandedFraction;
-        if (AxQsMediaPolicy.useStockQsMediaHost) {
+        if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
             mMediaHierarchyManager.setShadeExpandedFraction(expandedFraction);
         }
     }
@@ -1171,7 +1171,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                 && mPanelViewControllerLazy.get().mAnimateBack) {
             mPanelViewControllerLazy.get().adjustBackAnimationScale(adjustedExpansionFraction);
         }
-        if (AxQsMediaPolicy.useStockQsMediaHost) {
+        if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
             mMediaHierarchyManager.setQsExpansion(qsExpansionFraction);
         }
         int qsPanelBottomY = calculateBottomPosition(qsExpansionFraction);
@@ -1285,7 +1285,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             mNotificationStackScrollLayoutController.onExpansionStarted();
         }
         mExpandedWhenExpandingStarted = qsFullyExpanded;
-        if (AxQsMediaPolicy.useStockQsMediaHost) {
+        if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
             mMediaHierarchyManager.setCollapsingShadeFromQS(mExpandedWhenExpandingStarted
                     /* We also start expanding when flinging closed Qs. Let's exclude that */
                     && !mAnimating);
@@ -2205,7 +2205,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
     private void maybeSetEarlyExpansion() {
         if (QSComposeFragment.isEnabled() && qsComposeFragmentEarlyExpansion() && mQs != null) {
             mQs.setExpanded(true);
-            if (AxQsMediaPolicy.useStockQsMediaHost) {
+            if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
                 mMediaHierarchyManager.setQsExpanded(true);
             }
         }
@@ -2214,7 +2214,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
     private void maybeResetEarlyExpansion() {
         if (QSComposeFragment.isEnabled() && qsComposeFragmentEarlyExpansion()) {
             updateQsState();
-            if (AxQsMediaPolicy.useStockQsMediaHost) {
+            if (AxQsMediaPolicy.useStockQsMediaHost(mPanelView.getContext())) {
                 mMediaHierarchyManager.setQsExpanded(getExpanded());
             }
         }

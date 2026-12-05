@@ -2082,7 +2082,7 @@ public final class NotificationPanelViewController implements
         mHeadsUpManager.onExpandingFinished();
         mConversationNotificationManager.onNotificationPanelExpandStateChanged(isFullyCollapsed());
         mIsExpandingOrCollapsing = false;
-        if (AxQsMediaPolicy.useStockQsMediaHost) {
+        if (AxQsMediaPolicy.useStockQsMediaHost(mView.getContext())) {
             mMediaHierarchyManager.setCollapsingShadeFromQS(false);
             mMediaHierarchyManager.setQsExpanded(mQsController.getExpanded());
         }
@@ -2368,7 +2368,7 @@ public final class NotificationPanelViewController implements
             mOpenCloseListener.onClosingFinished();
         }
         setClosingWithAlphaFadeout(false);
-        if (AxQsMediaPolicy.useStockQsMediaHost && !MediaControlsInComposeFlag.isEnabled()) {
+        if (AxQsMediaPolicy.useStockQsMediaHost(mView.getContext()) && !MediaControlsInComposeFlag.isEnabled()) {
             mMediaHierarchyManager.closeGuts();
         }
     }
