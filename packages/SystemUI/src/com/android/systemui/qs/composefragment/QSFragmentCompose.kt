@@ -762,6 +762,11 @@ constructor(
                         BrightnessSlider(viewModel, layoutState)
                     }
                 }
+                val VolumeSlider: @Composable () -> Unit = {
+                    Element(Elements.VolumeSlider, modifier = Modifier) {
+                        StockQsVolumeSlider(viewModel.volumeSliderViewModel)
+                    }
+                }
                 val Tiles =
                     @Composable {
                         // When always compose is false, this will always be true, and we'll be
@@ -817,6 +822,7 @@ constructor(
                                 .padding(horizontal = qsHorizontalMargin())
                     ) {
                         QuickQuickSettingsLayout(
+                            volume = VolumeSlider,
                             brightness = BrightnessSlider,
                             tiles = Tiles,
                             media = Media,
@@ -887,6 +893,11 @@ constructor(
                                 BrightnessSlider(viewModel, layoutState)
                             }
                         }
+                        val VolumeSlider: @Composable () -> Unit = {
+                            Element(Elements.VolumeSlider, modifier = Modifier) {
+                                StockQsVolumeSlider(viewModel.volumeSliderViewModel)
+                            }
+                        }
                         val TileGrid =
                             @Composable {
                                 Box {
@@ -941,6 +952,7 @@ constructor(
                                     )
                         ) {
                             QuickSettingsLayout(
+                                volume = VolumeSlider,
                                 brightness =
                                     if (viewModel.isBrightnessSliderVisible) {
                                         { BrightnessSlider() }
@@ -1005,15 +1017,25 @@ constructor(
 
     @Composable
     private fun EditModeElement(modifier: Modifier = Modifier) {
-        // No need for top padding, the Scaffold inside takes care of the correct insets
-        EditMode(
-            viewModel = viewModel.containerViewModel.editModeViewModel,
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = { QuickSettingsShade.Dimensions.Padding.roundToPx() })
-                    .padding(top = { viewModel.qqsHeaderHeight }),
-        )
+        Column(modifier = modifier) {
+            StockQsPanelOrderEditor(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .padding(
+                            horizontal = QuickSettingsShade.Dimensions.Padding,
+                            vertical = 8.dp,
+                        )
+            )
+            // No need for top padding, the Scaffold inside takes care of the correct insets
+            EditMode(
+                viewModel = viewModel.containerViewModel.editModeViewModel,
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = { QuickSettingsShade.Dimensions.Padding.roundToPx() })
+                        .padding(top = { viewModel.qqsHeaderHeight }),
+            )
+        }
     }
 
     private fun Modifier.collapseExpandSemanticAction(label: String): Modifier {
@@ -1511,39 +1533,26 @@ private fun ContentScope.MediaObject(
 @Composable
 @VisibleForTesting
 fun QuickQuickSettingsLayout(
+    volume: @Composable () -> Unit = {},
     brightness: @Composable () -> Unit,
     tiles: @Composable () -> Unit,
     media: @Composable () -> Unit,
     mediaInRow: Boolean,
 ) {
     val brightnessSettings = rememberQsBrightnessSettings()
-    val sliderAtTop = brightnessSettings.sliderAtTop
-    val showSlider = brightnessSettings.showSlider
-
+    val panelLayout = rememberStockQsPanelLayout()
     Column(verticalArrangement = spacedBy(dimensionResource(R.dimen.qs_tile_margin_vertical))) {
-        if (showSlider == 2 && sliderAtTop) {
-            brightness()
-        }
-
-        if (mediaInRow) {
-            Row(
-                horizontalArrangement = spacedBy(dimensionResource(R.dimen.qs_tile_margin_vertical)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(modifier = Modifier.weight(1f)) { tiles() }
-                Box(modifier = Modifier.weight(1f)) { media() }
-            }
-        } else {
-            tiles()
-        }
-
-        if (showSlider == 2 && !sliderAtTop) {
-            brightness()
-        }
-
-        if (!mediaInRow) {
-            media()
-        }
+        StockQsPanelItems(
+            volume = volume,
+            brightness = brightness,
+            tiles = tiles,
+            media = media,
+            mediaInRow = mediaInRow,
+            mediaRowSpacing = dimensionResource(R.dimen.qs_tile_margin_vertical),
+            order = panelLayout.order,
+            showVolume = panelLayout.showVolume == 2,
+            showBrightness = brightnessSettings.showSlider == 2,
+        )
     }
 }
 
@@ -1551,41 +1560,81 @@ fun QuickQuickSettingsLayout(
 @Composable
 @VisibleForTesting
 fun QuickSettingsLayout(
+    volume: @Composable () -> Unit = {},
     brightness: @Composable () -> Unit,
     tiles: @Composable () -> Unit,
     media: @Composable () -> Unit,
     mediaInRow: Boolean,
 ) {
     val brightnessSettings = rememberQsBrightnessSettings()
-    val sliderAtTop = brightnessSettings.sliderAtTop
-    val showSlider = brightnessSettings.showSlider
-
+    val panelLayout = rememberStockQsPanelLayout()
     Column(
         verticalArrangement = spacedBy(dimensionResource(R.dimen.qs_tile_margin_vertical)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (showSlider != 0 && sliderAtTop) {
-            brightness()
-        }
+        StockQsPanelItems(
+            volume = volume,
+            brightness = brightness,
+            tiles = tiles,
+            media = media,
+            mediaInRow = mediaInRow,
+            mediaRowSpacing = QuickSettingsShade.Dimensions.Padding,
+            order = panelLayout.order,
+            showVolume = panelLayout.showVolume != 0,
+            showBrightness = brightnessSettings.showSlider != 0,
+        )
+    }
+}
 
-        if (mediaInRow) {
-            Row(
-                horizontalArrangement = spacedBy(QuickSettingsShade.Dimensions.Padding),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(modifier = Modifier.weight(1f)) { tiles() }
-                Box(modifier = Modifier.weight(1f)) { media() }
+@Composable
+private fun StockQsPanelItems(
+    volume: @Composable () -> Unit,
+    brightness: @Composable () -> Unit,
+    tiles: @Composable () -> Unit,
+    media: @Composable () -> Unit,
+    mediaInRow: Boolean,
+    mediaRowSpacing: androidx.compose.ui.unit.Dp,
+    order: List<StockQsPanelItem>,
+    showVolume: Boolean,
+    showBrightness: Boolean,
+) {
+    var rowRendered = false
+    order.forEach { item ->
+        when (item) {
+            StockQsPanelItem.VOLUME -> if (showVolume) volume()
+            StockQsPanelItem.BRIGHTNESS -> if (showBrightness) brightness()
+            StockQsPanelItem.TILES -> {
+                if (mediaInRow) {
+                    if (!rowRendered) {
+                        rowRendered = true
+                        Row(
+                            horizontalArrangement = spacedBy(mediaRowSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(modifier = Modifier.weight(1f)) { tiles() }
+                            Box(modifier = Modifier.weight(1f)) { media() }
+                        }
+                    }
+                } else {
+                    tiles()
+                }
             }
-        } else {
-            tiles()
-        }
-
-        if (showSlider != 0 && !sliderAtTop) {
-            brightness()
-        }
-
-        if (!mediaInRow) {
-            media()
+            StockQsPanelItem.MEDIA -> {
+                if (mediaInRow) {
+                    if (!rowRendered) {
+                        rowRendered = true
+                        Row(
+                            horizontalArrangement = spacedBy(mediaRowSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(modifier = Modifier.weight(1f)) { media() }
+                            Box(modifier = Modifier.weight(1f)) { tiles() }
+                        }
+                    }
+                } else {
+                    media()
+                }
+            }
         }
     }
 }

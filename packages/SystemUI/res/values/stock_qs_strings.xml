@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 AxionOS
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="stock_qs_customize_title">Panel order</string>
+    <string name="stock_qs_customize_summary">Arrange sliders, tiles, and media in Quick Settings</string>
+    <string name="stock_qs_customize_reset">Reset</string>
+    <string name="stock_qs_move_earlier">Move earlier</string>
+    <string name="stock_qs_move_later">Move later</string>
+    <string name="stock_qs_volume_slider">Volume slider</string>
+    <string name="stock_qs_brightness_slider">Brightness slider</string>
+    <string name="stock_qs_tiles">Tiles</string>
+    <string name="stock_qs_media_player">Media player</string>
+</resources>

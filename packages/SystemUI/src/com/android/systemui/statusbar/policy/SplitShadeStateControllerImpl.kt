@@ -18,6 +18,7 @@ package com.android.systemui.statusbar.policy
 import android.content.res.Resources
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.flags.FeatureFlags
+import com.android.systemui.qs.ax.domain.AxQsShadePolicy
 import com.android.systemui.flags.Flags
 import com.android.systemui.res.R
 import javax.inject.Inject
@@ -27,8 +28,12 @@ import javax.inject.Inject
  * screen width, and flags.
  */
 @SysUISingleton
-class SplitShadeStateControllerImpl @Inject constructor(private val featureFlags: FeatureFlags) :
-    SplitShadeStateController {
+class SplitShadeStateControllerImpl
+@Inject
+constructor(
+    private val featureFlags: FeatureFlags,
+    private val axQsShadePolicy: AxQsShadePolicy,
+) : SplitShadeStateController {
 
     @Deprecated(
         message = "This is deprecated, please use ShadeInteractor#isSplitShade instead",
@@ -39,8 +44,9 @@ class SplitShadeStateControllerImpl @Inject constructor(private val featureFlags
             ),
     )
     override fun shouldUseSplitNotificationShade(resources: Resources): Boolean {
-        return (resources.getBoolean(R.bool.config_use_split_notification_shade) ||
-            (featureFlags.isEnabled(Flags.LOCKSCREEN_ENABLE_LANDSCAPE) &&
-                resources.getBoolean(R.bool.force_config_use_split_notification_shade)))
+        return axQsShadePolicy.useStockSplitShade() ||
+            (resources.getBoolean(R.bool.config_use_split_notification_shade) ||
+                (featureFlags.isEnabled(Flags.LOCKSCREEN_ENABLE_LANDSCAPE) &&
+                    resources.getBoolean(R.bool.force_config_use_split_notification_shade)))
     }
 }
